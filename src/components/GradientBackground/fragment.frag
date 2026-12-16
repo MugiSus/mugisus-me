@@ -15,6 +15,7 @@ in vec2 vUv;
 out vec4 fragColor;
 
 const vec3 levels = vec3(-0.2, 0.2, 0.6);
+const vec3 lumaWeights = vec3(0.2126, 0.7152, 0.0722);
 
 float roundContour(float field, vec2 gradient, vec3 hessian) {
   // One regularized curvature-flow step along the tangent of each contour.
@@ -80,25 +81,42 @@ vec2 glassSurface() {
   return mix(grainAt(uvec2(gl_FragCoord.xy)), mix(a, b, f.y), 0.5);
 }
 
-vec3 frostedGlass(vec2 normal, float distancePx) {
-  vec2 grain = glassSurface();
-  float rim = 1.0 - smoothstep(0.0, 32.0, distancePx);
-  vec2 shiftPx = 6.0 * rim * normal + 6.0 * grain;
-  vec2 uv = vUv + shiftPx * uPixelRatio / uResolution;
+vec3 glassColor(vec2 uv, float rim) {
   vec3 behind = textureLod(uBackdrop, uv, 0.0).rgb;
-
-  // Scatter the gradient symmetrically, tapering to zero at both ends.
-  // This keeps the rim's width and average brightness independent of the grain.
-  float scatter = clamp(1.25 * dot(grain, normal), -1.0, 1.0);
-  rim -= scatter * min(rim, 1.0 - rim);
-
   // Screen the rim over color. On the two pale tones, blend toward their
   // midpoint so the glass lifts gray and shades white without reversing them.
   vec3 highlight = behind + (1.0 - behind) * (0.26 * rim);
   vec3 midpoint = mix(uColors[2], uColors[3], 0.5);
   vec3 neutral = mix(behind, midpoint, 0.35 + 0.4 * rim);
-  float luma = dot(behind, vec3(0.2126, 0.7152, 0.0722));
+  float luma = dot(behind, lumaWeights);
   return mix(highlight, neutral, smoothstep(0.85, 0.90, luma));
+}
+
+vec3 frostedGlass(vec2 normal, float distancePx) {
+  vec2 grain = glassSurface();
+  float rim = 1.0 - smoothstep(0.0, 32.0, distancePx);
+  vec2 refraction = 6.0 * uPixelRatio / uResolution;
+  vec2 uv = vUv + rim * normal * refraction;
+
+  // Scatter the gradient symmetrically, tapering to zero at both ends.
+  float scatter = clamp(1.25 * dot(grain, normal), -1.0, 1.0);
+  float grainRim = rim - scatter * min(rim, 1.0 - rim);
+  vec3 color = glassColor(uv + grain * refraction, grainRim);
+
+  // Pale backdrops have little contrast even when the grain scatters the rim.
+  float contrast = length(color - glassColor(uv, rim));
+  float backdropGrain = smoothstep(0.004, 0.05, contrast);
+  float rimGrain = smoothstep(0.02, 0.28, abs(grainRim - rim));
+  float strength = max(backdropGrain, 0.55 * rimGrain);
+  if (strength == 0.0) return color;
+
+  // Let nearby grains share a hue that shifts across the curved glass.
+  // Squaring the tilt keeps the phase continuous where the normal flips.
+  float tilt = dot(normal, vec2(0.6, 0.8));
+  float phase = 6.0 * tilt * tilt + 4.5 * rim + 0.8 * grain.x;
+  vec3 tint = cos(phase + vec3(0.0, 2.094395, 4.188790));
+  tint -= dot(tint, lumaWeights);
+  return clamp(color + 0.15 * strength * tint, 0.0, 1.0);
 }
 
 void main() {
