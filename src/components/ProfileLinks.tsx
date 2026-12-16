@@ -18,7 +18,7 @@ export default function ProfileLinks() {
               title={profile.name}
               class='grid size-12 place-items-center hover:text-emerald-950'
             >
-              <svg aria-hidden='true' class='size-8 fill-current'>
+              <svg aria-hidden='true' class='size-6 fill-current sm:size-8'>
                 <use href={`/social.svg#${profile.name}`} />
               </svg>
             </a>
