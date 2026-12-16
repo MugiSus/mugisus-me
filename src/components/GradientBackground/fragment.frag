@@ -34,9 +34,8 @@ void main() {
   float average = 0.5 * (hessian.x + hessian.z);
   field += 0.5 * radius * radius * (along + weight * average) / (slope2 + weight);
 
-  // Soften only the moment a contour joins or splits at a critical point.
-  float pinch = 1.0 - smoothstep(0.0, 0.18 * weight, slope2);
-  float edge = max(0.6 * fwidth(field), 0.04 * radius * radius * bend * pinch + 1e-6);
+  // Use the same pixel-scale antialiasing at joins as on every other edge.
+  float edge = max(0.6 * fwidth(field), 1e-6);
   vec3 levels = vec3(-0.2, 0.2, 0.6);
   vec3 blend = smoothstep(levels - edge, levels + edge, vec3(field));
   vec3 color = mix(uColors[0], uColors[1], blend.x);
