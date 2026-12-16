@@ -5,7 +5,7 @@ import vertexShader from './vertex.vert?raw';
 
 const COLORS = [0xfed766, 0x00c4d8, 0xe6e6ea, 0xf4f4f8];
 const BLUR_PX = 16;
-const SCROLL_90_PERCENT_MS = 100;
+const SCROLL_90_PERCENT_MS = 50;
 
 // Seed the spectrum once so scrolling back samples the same 3D field.
 function createSpectrum() {

@@ -21,3 +21,28 @@ body {
 a {
   @apply underline decoration-dashed decoration-[1.5px] underline-offset-4;
 }
+
+@theme {
+  --animate-heart:
+    heart-flicker calc(1s / 30) step-end 12,
+    heart-float 1.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+
+  @keyframes heart-flicker {
+    0% {
+      visibility: hidden;
+    }
+    50%,
+    100% {
+      visibility: visible;
+    }
+  }
+
+  @keyframes heart-float {
+    from {
+      translate: 0 -2px;
+    }
+    to {
+      translate: 0 2px;
+    }
+  }
+}
