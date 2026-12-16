@@ -25,9 +25,9 @@ a {
 @theme {
   --spacing-page: 2rem;
 
-  --animate-heart:
-    heart-flicker calc(1s / 30) step-end 12,
-    heart-float 1.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  --animate-heart-float: heart-float 1.2s cubic-bezier(0.37, 0, 0.63, 1)
+    infinite alternate;
+  --animate-heart-flicker: heart-flicker calc(1s / 30) step-end 12;
 
   @keyframes heart-flicker {
     0% {

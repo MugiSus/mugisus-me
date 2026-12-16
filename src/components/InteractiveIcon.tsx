@@ -9,6 +9,16 @@ import {
 
 const STROKE_PX = 24;
 const STROKES_FOR_HEART = 20;
+const HEART_COUNT_KEY = 'oyagi-heart-count';
+
+function readHeartCount() {
+  try {
+    const count = Number(localStorage.getItem(HEART_COUNT_KEY));
+    return Number.isSafeInteger(count) && count > 0 ? count : 0;
+  } catch {
+    return 0;
+  }
+}
 
 // Same expressions and blink timing as mugisus-neue's InteractiveIcon.
 export default function InteractiveIcon() {
@@ -17,12 +27,22 @@ export default function InteractiveIcon() {
   const [skew, setSkew] = createSignal(0);
   const [stroke, setStroke] = createSignal<{ id: number; startX: number }>();
   const [keyDown, setKeyDown] = createSignal(false);
-  const [strokes, setStrokes] = createSignal(0);
+  const [hasPastHeart, setHasPastHeart] = createSignal(false);
+  const [heartsThisVisit, setHeartsThisVisit] = createSignal(0);
+  let strokes = 0;
   let extremeX = 0;
   let direction = 0;
 
+  const lightHeart = () => {
+    setHeartsThisVisit((count) => count + 1);
+    try {
+      localStorage.setItem(HEART_COUNT_KEY, String(readHeartCount() + 1));
+    } catch {
+      // The heart still lights up when browser storage is unavailable.
+    }
+  };
+
   const trackStroke = (x: number) => {
-    if (strokes() >= STROKES_FOR_HEART) return;
     const delta = x - extremeX;
     // Follow the furthest point until the finger reverses by a full stroke.
     if (delta * direction > 0) {
@@ -30,7 +50,11 @@ export default function InteractiveIcon() {
     } else if (Math.abs(delta) >= STROKE_PX) {
       direction = Math.sign(delta);
       extremeX = x;
-      setStrokes((count) => count + 1);
+      strokes++;
+      if (strokes === STROKES_FOR_HEART) {
+        strokes = 0;
+        lightHeart();
+      }
     }
   };
 
@@ -41,6 +65,8 @@ export default function InteractiveIcon() {
   };
 
   onMount(() => {
+    setHasPastHeart(readHeartCount() > 0);
+
     let frame: number;
     const blink = (twice: boolean) => {
       setHead('head-closed');
@@ -98,15 +124,22 @@ export default function InteractiveIcon() {
       <span class='absolute top-0 right-0 size-4 border-t border-r border-dashed' />
       <span class='absolute bottom-0 left-0 size-4 border-b border-l border-dashed' />
       <span class='absolute right-0 bottom-0 size-4 border-r border-b border-dashed' />
-      <Show when={strokes() >= STROKES_FOR_HEART}>
-        {/* Match the portrait's 4-unit line at 256/300 scale in Lucide's 24-unit viewBox. */}
-        <HeartIcon
-          aria-hidden='true'
-          size='10.6667%'
-          strokeWidth={2.56}
-          class='pointer-events-none absolute top-8 left-16 motion-safe:animate-heart'
-        />
-      </Show>
+      {/* Remount just the icon on each completed set to replay the flicker. */}
+      <span class='pointer-events-none absolute top-8 left-16 size-[10.6667%] motion-safe:animate-heart-float'>
+        <Show when={heartsThisVisit() || hasPastHeart()} keyed>
+          {/* Match the portrait's 4-unit line at 256/300 scale in Lucide's 24-unit viewBox. */}
+          <HeartIcon
+            aria-hidden='true'
+            size='100%'
+            strokeWidth={2.56}
+            class={
+              heartsThisVisit()
+                ? 'motion-safe:animate-heart-flicker'
+                : 'opacity-40'
+            }
+          />
+        </Show>
+      </span>
       <svg
         aria-hidden='true'
         viewBox='0 0 256 256'
