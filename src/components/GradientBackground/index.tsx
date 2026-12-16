@@ -1,8 +1,11 @@
 import { createSignal, onCleanup, onMount } from 'solid-js';
+import blurShader from './blur.frag?raw';
 import fragmentShader from './fragment.frag?raw';
 import vertexShader from './vertex.vert?raw';
 
 const COLORS = [0xfed766, 0x00c4d8, 0xe6e6ea, 0xf4f4f8];
+const BLUR_PX = 16;
+const SCROLL_90_PERCENT_MS = 100;
 
 // Seed the spectrum once so scrolling back samples the same 3D field.
 function createSpectrum() {
@@ -32,13 +35,13 @@ function createSpectrum() {
   return spectrum;
 }
 
-function createProgram(gl: WebGL2RenderingContext) {
+function createProgram(gl: WebGL2RenderingContext, fragmentSource: string) {
   const program = gl.createProgram();
   if (!program) return;
 
   const stages = [
     [gl.VERTEX_SHADER, vertexShader],
-    [gl.FRAGMENT_SHADER, fragmentShader],
+    [gl.FRAGMENT_SHADER, fragmentSource],
   ] as const;
 
   for (const [type, source] of stages) {
@@ -62,14 +65,60 @@ function createProgram(gl: WebGL2RenderingContext) {
   return program;
 }
 
+function createTarget(gl: WebGL2RenderingContext) {
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    gl.TEXTURE_2D,
+    texture,
+    0,
+  );
+  return {
+    texture,
+    framebuffer,
+    resize(width: number, height: number) {
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA8,
+        width,
+        height,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        null,
+      );
+    },
+    dispose() {
+      gl.deleteFramebuffer(framebuffer);
+      gl.deleteTexture(texture);
+    },
+  };
+}
+
 function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
-  const program = createProgram(gl);
+  const program = createProgram(gl, fragmentShader);
   if (!program) return;
+  const blur = createProgram(gl, blurShader);
+  const step = blur && gl.getUniformLocation(blur, 'uStep');
+  const backdrop = createTarget(gl);
+  const scratch = createTarget(gl);
   gl.useProgram(program);
 
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const time = gl.getUniformLocation(program, 'uTime');
   const scroll = gl.getUniformLocation(program, 'uScroll');
+  const glass = gl.getUniformLocation(program, 'uGlass');
+  const pixelRatio = gl.getUniformLocation(program, 'uPixelRatio');
   gl.uniform4fv(
     gl.getUniformLocation(program, 'uSpectrum[0]'),
     createSpectrum(),
@@ -84,12 +133,44 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   );
 
   let seconds = 0;
+  let backgroundScroll = window.scrollY;
   let lastTime = performance.now();
   let frameId: number;
+  let blurWidth = 0;
+  let blurHeight = 0;
 
   const draw = () => {
+    if (!blurWidth || !blurHeight) return;
     gl.uniform1f(time, seconds);
-    gl.uniform1f(scroll, window.scrollY);
+    gl.uniform1f(scroll, backgroundScroll);
+
+    if (blur && step) {
+      // Only the backdrop seen through the glass needs a filtered copy.
+      gl.viewport(0, 0, blurWidth, blurHeight);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop.framebuffer);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.uniform1i(glass, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.useProgram(blur);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, scratch.framebuffer);
+      gl.bindTexture(gl.TEXTURE_2D, backdrop.texture);
+      gl.uniform2f(step, 1 / blurWidth, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop.framebuffer);
+      gl.bindTexture(gl.TEXTURE_2D, scratch.texture);
+      gl.uniform2f(step, 0, 1 / blurHeight);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.useProgram(program);
+      gl.bindTexture(gl.TEXTURE_2D, backdrop.texture);
+      gl.uniform1i(glass, 1);
+    }
+
+    // Evaluate the sharp background and the glass outline at native resolution.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -100,15 +181,25 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     const dpr = window.devicePixelRatio;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    // The Gaussian kernel spans two texels per sigma, independent of DPR.
+    blurWidth = Math.ceil((2 * width) / BLUR_PX);
+    blurHeight = Math.ceil((2 * height) / BLUR_PX);
+    backdrop.resize(blurWidth, blurHeight);
+    scratch.resize(blurWidth, blurHeight);
+    gl.uniform1f(pixelRatio, dpr);
     gl.uniform2f(resolution, canvas.width, canvas.height);
     draw();
   };
 
   const render = (now: number) => {
     // Keep every frame and avoid a time jump when a hidden tab resumes.
-    seconds += Math.min(now - lastTime, 100) / 1000;
+    const elapsed = Math.max(0, Math.min(now - lastTime, 100));
+    seconds += elapsed / 1000;
     lastTime = now;
+    // Ease only the shader input, with the same response at any refresh rate.
+    const distance = window.scrollY - backgroundScroll;
+    const follow = 1 - 0.1 ** (elapsed / SCROLL_90_PERCENT_MS);
+    backgroundScroll += Math.abs(distance) < 0.1 ? distance : distance * follow;
     draw();
     frameId = requestAnimationFrame(render);
   };
@@ -121,6 +212,9 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     cancelAnimationFrame(frameId);
     observer.disconnect();
     gl.useProgram(null);
+    backdrop.dispose();
+    scratch.dispose();
+    if (blur) gl.deleteProgram(blur);
     gl.deleteProgram(program);
   };
 }

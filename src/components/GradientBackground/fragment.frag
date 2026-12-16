@@ -1,27 +1,21 @@
 #version 300 es
 precision highp float;
+precision highp int;
 
 uniform vec3 uColors[4];
 uniform vec4 uSpectrum[20];
+uniform sampler2D uBackdrop;
+uniform bool uGlass;
+uniform float uPixelRatio;
+uniform vec2 uResolution;
 
 in vec3 vNoisePosition;
+in vec2 vUv;
 out vec4 fragColor;
 
-void main() {
-  // Evaluate the field and its spatial derivatives together. Adding waves
-  // directly avoids folding the sampling coordinates back onto themselves.
-  float field = 0.0;
-  vec2 gradient = vec2(0.0);
-  vec3 hessian = vec3(0.0); // xx, xy, yy
-  for (int i = 0; i < uSpectrum.length(); i++) {
-    vec4 wave = uSpectrum[i];
-    float phase = dot(vNoisePosition, wave.xyz) + wave.w;
-    float value = 0.12 * sin(phase);
-    field += value;
-    gradient += 0.12 * cos(phase) * wave.xy;
-    hessian -= value * wave.xxy * wave.xyy;
-  }
+const vec3 levels = vec3(-0.2, 0.2, 0.6);
 
+float roundContour(float field, vec2 gradient, vec3 hessian) {
   // One regularized curvature-flow step along the tangent of each contour.
   // At a stationary point there is no unique tangent, so average directions.
   const float radius = 0.045;
@@ -32,14 +26,87 @@ void main() {
   mat2 H = mat2(hessian.xy, hessian.yz);
   float along = dot(tangent, H * tangent);
   float average = 0.5 * (hessian.x + hessian.z);
-  field += 0.5 * radius * radius * (along + weight * average) / (slope2 + weight);
+  return field + 0.5 * radius * radius * (along + weight * average) / (slope2 + weight);
+}
 
-  // Use the same pixel-scale antialiasing at joins as on every other edge.
+vec2 noiseLayers() {
+  // The glass is a quarter cycle out of phase with the background. Each
+  // layer's value doubles as the other one's derivative, up to sign.
+  vec2 fields = vec2(0.0);
+  mat2 gradients = mat2(0.0);
+  mat2x3 hessians = mat2x3(0.0); // xx, xy, yy per layer
+  for (int i = 0; i < uSpectrum.length(); i++) {
+    vec4 wave = uSpectrum[i];
+    float phase = dot(vNoisePosition, wave.xyz) + wave.w;
+    vec2 values = 0.12 * vec2(sin(phase), cos(phase));
+    fields += values;
+    gradients += outerProduct(wave.xy, vec2(values.y, -values.x));
+    hessians -= outerProduct(wave.xxy * wave.xyy, values);
+  }
+  return vec2(
+    roundContour(fields.x, gradients[0], hessians[0]),
+    roundContour(fields.y, gradients[1], hessians[1])
+  );
+}
+
+vec3 palette(float field) {
   float edge = max(0.6 * fwidth(field), 1e-6);
-  vec3 levels = vec3(-0.2, 0.2, 0.6);
   vec3 blend = smoothstep(levels - edge, levels + edge, vec3(field));
   vec3 color = mix(uColors[0], uColors[1], blend.x);
   color = mix(color, uColors[2], blend.y);
-  color = mix(color, uColors[3], blend.z);
+  return mix(color, uColors[3], blend.z);
+}
+
+// Stable, zero-centered refraction offsets. Noise never changes brightness.
+vec2 grainAt(uvec2 pixel) {
+  uint seed = pixel.x + (pixel.y << 16u);
+  uint state = seed * 747796405u + 2891336453u;
+  uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  uint bits = (word >> 22u) ^ word;
+  return vec2(bits & 65535u, bits >> 16u) * (2.0 / 65535.0) - 1.0;
+}
+
+vec2 glassSurface() {
+  // Fine grain plus a softer layer at CSS-pixel scale for high-DPI screens.
+  vec2 p = gl_FragCoord.xy / (1.7 * uPixelRatio);
+  uvec2 cell = uvec2(p);
+  vec2 f = smoothstep(0.0, 1.0, fract(p));
+  vec2 a = mix(grainAt(cell), grainAt(cell + uvec2(1, 0)), f.x);
+  vec2 b = mix(grainAt(cell + uvec2(0, 1)), grainAt(cell + uvec2(1, 1)), f.x);
+  return mix(grainAt(uvec2(gl_FragCoord.xy)), mix(a, b, f.y), 0.5);
+}
+
+vec3 frostedGlass(vec2 normal, float distancePx) {
+  // Bend the image at the rim. Small random shifts only show up where
+  // adjacent samples of the blurred backdrop have different colors.
+  float rim = 1.0 - smoothstep(0.0, 32.0, distancePx);
+  vec2 shiftPx = 6.0 * rim * normal + 3.5 * glassSurface();
+  vec2 uv = vUv + shiftPx * uPixelRatio / uResolution;
+  vec3 behind = textureLod(uBackdrop, uv, 0.0).rgb;
+
+  // Screen the rim over color. On the two pale tones, blend toward their
+  // midpoint so the glass lifts gray and shades white without reversing them.
+  vec3 highlight = behind + (1.0 - behind) * (0.26 * rim);
+  vec3 midpoint = mix(uColors[2], uColors[3], 0.5);
+  vec3 neutral = mix(behind, midpoint, 0.35 + 0.4 * rim);
+  float luma = dot(behind, vec3(0.2126, 0.7152, 0.0722));
+  return mix(highlight, neutral, smoothstep(0.85, 0.90, luma));
+}
+
+void main() {
+  vec2 fields = noiseLayers();
+  vec3 color = palette(fields.x);
+  if (uGlass) {
+    // Only the second layer's cyan band reveals the blurred backdrop.
+    float inside = min(fields.y - levels.x, levels.y - fields.y);
+    float edge = max(0.6 * fwidth(fields.y), 1e-6);
+    float mask = smoothstep(-edge, edge, inside);
+    vec2 gradient = vec2(dFdx(inside), dFdy(inside));
+    if (mask > 0.0) {
+      float slope = max(length(gradient), 1e-6);
+      float distancePx = inside / (slope * uPixelRatio);
+      color = mix(color, frostedGlass(gradient / slope, distancePx), mask);
+    }
+  }
   fragColor = vec4(color, 1.0);
 }
