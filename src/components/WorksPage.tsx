@@ -14,12 +14,12 @@ export default function WorksPage(props: WorksPageProps) {
     <main class='overflow-clip'>
       <A
         href='/'
-        class='fixed top-0 left-0 z-10 m-12 flex items-start gap-2 text-3xl'
+        class='fixed top-0 left-0 z-10 m-page flex items-start gap-2 text-3xl'
       >
         <Undo2Icon stroke-width={1.5} size={32} />
         Back
       </A>
-      <ul class='flex w-max max-w-full flex-col gap-12 px-12 pt-[max(9rem,50svh-150px)] pb-[50svh] text-3xl md:gap-16'>
+      <ul class='flex w-max max-w-full flex-col gap-12 px-page pt-[max(9rem,50svh-150px)] pb-[50svh] text-3xl md:gap-16'>
         <li class='pb-8'>
           <InteractiveIcon />
         </li>

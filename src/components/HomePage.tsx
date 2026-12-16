@@ -5,7 +5,7 @@ import ProfileLinks from './ProfileLinks';
 
 export default function HomePage() {
   return (
-    <main class='flex min-h-dvh flex-col justify-between gap-12 p-6 sm:p-12'>
+    <main class='flex min-h-dvh flex-col justify-between gap-12 p-page'>
       <div class='flex flex-col gap-0.5 text-4xl'>
         <h1>
           <A href='/'>mugisus</A>

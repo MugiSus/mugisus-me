@@ -5,7 +5,7 @@ import ProfileLinks from './ProfileLinks';
 
 export default function AboutPage() {
   return (
-    <main class='flex min-h-dvh flex-col items-start justify-between gap-8 p-6 text-3xl sm:gap-12 sm:p-12'>
+    <main class='flex min-h-dvh flex-col items-start justify-between gap-8 p-page text-3xl sm:gap-12'>
       <A href='/' end class='flex items-start gap-2'>
         <Undo2Icon stroke-width={1.5} size={32} aria-hidden='true' />
         Back
