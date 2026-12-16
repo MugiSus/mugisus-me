@@ -27,14 +27,13 @@ export default function InteractiveIcon() {
   const [skew, setSkew] = createSignal(0);
   const [stroke, setStroke] = createSignal<{ id: number; startX: number }>();
   const [keyDown, setKeyDown] = createSignal(false);
-  const [hasPastHeart, setHasPastHeart] = createSignal(false);
-  const [heartsThisVisit, setHeartsThisVisit] = createSignal(0);
+  const [heart, setHeart] = createSignal<'hidden' | 'faint' | 'lit'>('hidden');
   let strokes = 0;
   let extremeX = 0;
   let direction = 0;
 
   const lightHeart = () => {
-    setHeartsThisVisit((count) => count + 1);
+    setHeart('lit');
     try {
       localStorage.setItem(HEART_COUNT_KEY, String(readHeartCount() + 1));
     } catch {
@@ -43,6 +42,7 @@ export default function InteractiveIcon() {
   };
 
   const trackStroke = (x: number) => {
+    if (heart() === 'lit') return;
     const delta = x - extremeX;
     // Follow the furthest point until the finger reverses by a full stroke.
     if (delta * direction > 0) {
@@ -51,10 +51,7 @@ export default function InteractiveIcon() {
       direction = Math.sign(delta);
       extremeX = x;
       strokes++;
-      if (strokes === STROKES_FOR_HEART) {
-        strokes = 0;
-        lightHeart();
-      }
+      if (strokes === STROKES_FOR_HEART) lightHeart();
     }
   };
 
@@ -65,7 +62,7 @@ export default function InteractiveIcon() {
   };
 
   onMount(() => {
-    setHasPastHeart(readHeartCount() > 0);
+    if (readHeartCount() > 0) setHeart('faint');
 
     let frame: number;
     const blink = (twice: boolean) => {
@@ -124,22 +121,21 @@ export default function InteractiveIcon() {
       <span class='absolute top-0 right-0 size-4 border-t border-r border-dashed' />
       <span class='absolute bottom-0 left-0 size-4 border-b border-l border-dashed' />
       <span class='absolute right-0 bottom-0 size-4 border-r border-b border-dashed' />
-      {/* Remount just the icon on each completed set to replay the flicker. */}
-      <span class='pointer-events-none absolute top-8 left-16 size-[10.6667%] motion-safe:animate-heart-float'>
-        <Show when={heartsThisVisit() || hasPastHeart()} keyed>
+      <Show when={heart() !== 'hidden'}>
+        <span class='pointer-events-none absolute top-8 left-16 size-[10.6667%] motion-safe:animate-heart-float'>
           {/* Match the portrait's 4-unit line at 256/300 scale in Lucide's 24-unit viewBox. */}
           <HeartIcon
             aria-hidden='true'
             size='100%'
             strokeWidth={2.56}
             class={
-              heartsThisVisit()
+              heart() === 'lit'
                 ? 'motion-safe:animate-heart-flicker'
                 : 'opacity-40'
             }
           />
-        </Show>
-      </span>
+        </span>
+      </Show>
       <svg
         aria-hidden='true'
         viewBox='0 0 256 256'

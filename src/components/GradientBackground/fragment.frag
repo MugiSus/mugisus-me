@@ -72,7 +72,7 @@ vec2 grainAt(uvec2 pixel) {
 
 vec2 glassSurface() {
   // Fine grain plus a softer layer at CSS-pixel scale for high-DPI screens.
-  vec2 p = gl_FragCoord.xy / (1.7 * uPixelRatio);
+  vec2 p = gl_FragCoord.xy / (2.25 * uPixelRatio);
   uvec2 cell = uvec2(p);
   vec2 f = smoothstep(0.0, 1.0, fract(p));
   vec2 a = mix(grainAt(cell), grainAt(cell + uvec2(1, 0)), f.x);
@@ -81,13 +81,16 @@ vec2 glassSurface() {
 }
 
 vec3 frostedGlass(vec2 normal, float distancePx) {
-  // Refract the highlight and the backdrop through the same grain.
-  vec2 grainPx = 3.5 * glassSurface();
-  float rimDistance = distancePx + dot(grainPx, normal);
-  float rim = 1.0 - smoothstep(0.0, 32.0, rimDistance);
-  vec2 shiftPx = 6.0 * rim * normal + grainPx;
+  vec2 grain = glassSurface();
+  float rim = 1.0 - smoothstep(0.0, 32.0, distancePx);
+  vec2 shiftPx = 6.0 * rim * normal + 6.0 * grain;
   vec2 uv = vUv + shiftPx * uPixelRatio / uResolution;
   vec3 behind = textureLod(uBackdrop, uv, 0.0).rgb;
+
+  // Scatter the gradient symmetrically, tapering to zero at both ends.
+  // This keeps the rim's width and average brightness independent of the grain.
+  float scatter = clamp(1.25 * dot(grain, normal), -1.0, 1.0);
+  rim -= scatter * min(rim, 1.0 - rim);
 
   // Screen the rim over color. On the two pale tones, blend toward their
   // midpoint so the glass lifts gray and shades white without reversing them.

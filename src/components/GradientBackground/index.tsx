@@ -5,7 +5,7 @@ import vertexShader from './vertex.vert?raw';
 
 const COLORS = [0xfed766, 0x00c4d8, 0xe6e6ea, 0xf4f4f8];
 const BLUR_PX = 16;
-const SCROLL_90_PERCENT_MS = 50;
+const SCROLL_90_PERCENT_MS = 200;
 // Sampling moves opposite the visible motion. WebGL's positive Y points up.
 const BACKGROUND_DRIFT = [0.005, -0.001] as const;
 const GLASS_DRIFT = [0.001, -0.005] as const;
@@ -25,6 +25,8 @@ function createSpectrum() {
   const spectrum = new Float32Array(count * 4);
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const rotation = random() * 2 * Math.PI;
+  let xPower = 0;
+  let yPower = 0;
   for (let i = 0; i < count; i++) {
     const z = (2 * (i + 0.5)) / count - 1;
     const angle = rotation + i * goldenAngle;
@@ -34,6 +36,14 @@ function createSpectrum() {
     spectrum[i * 4 + 1] = radius * Math.sin(angle);
     spectrum[i * 4 + 2] = z * frequency;
     spectrum[i * 4 + 3] = random() * 2 * Math.PI;
+    xPower += spectrum[i * 4] ** 2;
+    yPower += spectrum[i * 4 + 1] ** 2;
+  }
+
+  // A finite set of waves can favor one axis. Match their RMS slopes once.
+  const yScale = Math.sqrt(xPower / yPower);
+  for (let i = 1; i < spectrum.length; i += 4) {
+    spectrum[i] *= yScale;
   }
   return spectrum;
 }
@@ -119,7 +129,7 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
 
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const time = gl.getUniformLocation(program, 'uTime');
-  const scroll = gl.getUniformLocation(program, 'uScroll');
+  const scroll = gl.getUniformLocation(program, 'uScrollCssPx');
   const glass = gl.getUniformLocation(program, 'uGlass');
   const pixelRatio = gl.getUniformLocation(program, 'uPixelRatio');
   const spectrum = createSpectrum();
@@ -207,8 +217,8 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
 
   const render = (now: number) => {
     // Keep every frame and avoid a time jump when a hidden tab resumes.
-    const elapsed = Math.max(0, Math.min(now - lastTime, 100));
-    seconds += elapsed / 1000;
+    const elapsed = Math.max(0, now - lastTime);
+    seconds += Math.min(elapsed, 100) / 1000;
     lastTime = now;
     // Ease only the shader input, with the same response at any refresh rate.
     const distance = window.scrollY - backgroundScroll;
