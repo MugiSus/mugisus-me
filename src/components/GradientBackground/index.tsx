@@ -278,10 +278,10 @@ export default function GradientBackground() {
   });
 
   return (
-    <div class='fixed top-0 left-0 -z-50 h-lvh w-lvw bg-[#82A52C]'>
+    <div class='fixed top-0 left-0 -z-50 h-lvh w-lvw bg-[#e6e6ea]'>
       <canvas
         ref={(el) => (canvas = el)}
-        class='pointer-events-none size-full transition-opacity duration-5000 ease-in-out'
+        class='pointer-events-none size-full transition-opacity duration-2500 ease-in-out'
         classList={{
           'opacity-0': !isReady(),
           'opacity-100': isReady(),

@@ -8,7 +8,7 @@ import {
 } from 'solid-js';
 
 const STROKE_PX = 24;
-const STROKES_FOR_HEART = 20;
+const STROKES_FOR_HEART = 10;
 const HEART_COUNT_KEY = 'oyagi-heart-count';
 
 function readHeartCount() {
@@ -57,6 +57,8 @@ export default function InteractiveIcon() {
 
   const endStroke = (event: PointerEvent) => {
     if (event.pointerId !== stroke()?.id) return;
+    strokes = 0;
+    direction = 0;
     setStroke(undefined);
     setSkew(0);
   };
