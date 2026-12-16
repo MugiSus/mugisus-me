@@ -2,8 +2,7 @@
 import { createHandler, StartServer } from '@solidjs/start/server';
 import { randomSocialImage } from '~/lib/socialImage';
 
-const socialImageAlt =
-  'A girl in a baseball cap beside the name mugisus on an abstract background.';
+const socialImageAlt = 'A girl in a baseball cap beside the name mugisus.';
 
 export default createHandler(() => (
   <StartServer
