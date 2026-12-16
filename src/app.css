@@ -14,10 +14,8 @@
 body {
   background: #ffffff00;
   /* color: rgb(var(--foreground-rgb)); */
-  font-family:
-    neue-haas-grotesk-display, toppan-bunkyu-midashi-go-std, Arial, Helvetica,
-    sans-serif;
-  @apply font-bold tracking-wide text-emerald-900;
+  font-family: 'helvetica-neue-lt-pro', sans-serif;
+  @apply font-medium tracking-wide text-emerald-900;
 }
 
 a {

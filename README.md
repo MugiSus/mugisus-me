@@ -1,6 +1,6 @@
 # mugisus.me
 
-Portfolio built with SolidStart 2, Solid, Tailwind CSS 4, and Three.js.
+Portfolio built with SolidStart 2, Solid, Tailwind CSS 4, and WebGL 2.
 
 ## Development
 

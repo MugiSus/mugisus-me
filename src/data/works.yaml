@@ -34,7 +34,7 @@
   date: 2024-12-07
 
 # - id: mitou-jr-demo-day-pamphlet-2024
-#   title: A Pamphlet for Mitou Junior Demo Day 2024
+#   title: A Pamphlet for Mitou Jr. Demo Day 2024
 #   date: 2024-11-03
 
 - id: the-sundial
@@ -64,7 +64,7 @@
 
 - id: mitou-jr-demo-day-pamphlet-2023
   href: https://github.com/mugisus/design-library/tree/main/mitoujr-demo-day-pamphlet-2023
-  title: A Pamphlet Design for Mitou Junior Demo Day 2023
+  title: A Pamphlet Design for Mitou Jr. Demo Day 2023
   date: 2023-11-03
 
 - id: portfolio-2023
@@ -74,7 +74,7 @@
 
 - id: tshirt-design-for-mitou-jr-2023
   href: https://github.com/mugisus/design-library/tree/main/tshirt-design-for-mitou-jr-2023
-  title: A T-Shirt Design for Mitou Junior 2023
+  title: A T-Shirt Design for Mitou Jr. 2023
   date: 2023-07-22
 
 # - id: sotetsu-timetable-for-thru-services
@@ -129,7 +129,7 @@
 
 - id: telport
   href: https://jr.mitou.org/projects/2021/telport
-  title: TELPort (Mitou Junior 2021)
+  title: TELPort (Mitou Jr. 2021)
   date: 2021-11-03
 
 - id: 3d-arrow-and-ball-with-editor
