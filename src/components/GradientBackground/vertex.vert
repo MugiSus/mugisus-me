@@ -2,6 +2,7 @@
 precision highp float;
 
 uniform vec2 uResolution;
+uniform vec2 uDrift;
 uniform float uTime;
 uniform float uScroll;
 
@@ -15,8 +16,7 @@ void main() {
   vUv = uv;
   vec2 pixelPosition = uv * uResolution;
   // Scrolling translates the field and moves through its depth independently.
-  vec2 pos = pixelPosition / 2400.0 +
-    vec2(uTime * 0.005, -uTime * 0.001 - uScroll / 9600.0);
+  vec2 pos = pixelPosition / 2400.0 + uTime * uDrift - vec2(0.0, uScroll / 9600.0);
   vNoisePosition = vec3(pos, uTime * 0.002 + uScroll / 6400.0);
   gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0);
 }

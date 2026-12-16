@@ -92,7 +92,7 @@ export default function InteractiveIcon() {
         if (event.key === ' ' || event.key === 'Enter') setKeyDown(false);
       }}
       onBlur={() => setKeyDown(false)}
-      class='group relative grid aspect-square w-[300px] max-w-full cursor-pointer touch-pan-y touch-pinch-zoom place-items-center text-inherit select-none [-webkit-tap-highlight-color:transparent]'
+      class='group relative grid aspect-square w-[300px] max-w-full cursor-pointer touch-pinch-zoom place-items-center text-inherit select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]'
     >
       <span class='absolute top-0 left-0 size-4 border-t border-l border-dashed' />
       <span class='absolute top-0 right-0 size-4 border-t border-r border-dashed' />

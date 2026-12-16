@@ -4,6 +4,7 @@ precision highp int;
 
 uniform vec3 uColors[4];
 uniform vec4 uSpectrum[20];
+uniform vec2 uGlassRotation[20];
 uniform sampler2D uBackdrop;
 uniform bool uGlass;
 uniform float uPixelRatio;
@@ -30,17 +31,20 @@ float roundContour(float field, vec2 gradient, vec3 hessian) {
 }
 
 vec2 noiseLayers() {
-  // The glass is a quarter cycle out of phase with the background. Each
-  // layer's value doubles as the other one's derivative, up to sign.
   vec2 fields = vec2(0.0);
   mat2 gradients = mat2(0.0);
   mat2x3 hessians = mat2x3(0.0); // xx, xy, yy per layer
   for (int i = 0; i < uSpectrum.length(); i++) {
     vec4 wave = uSpectrum[i];
     float phase = dot(vNoisePosition, wave.xyz) + wave.w;
-    vec2 values = 0.12 * vec2(sin(phase), cos(phase));
+    // sin(phase) for the backdrop, cos(phase + offset) for the moving glass.
+    vec2 rotation = uGlassRotation[i];
+    float s = 0.12 * sin(phase);
+    float c = 0.12 * cos(phase);
+    vec2 values = vec2(s, c * rotation.x - s * rotation.y);
+    vec2 slopes = vec2(c, -s * rotation.x - c * rotation.y);
     fields += values;
-    gradients += outerProduct(wave.xy, vec2(values.y, -values.x));
+    gradients += outerProduct(wave.xy, slopes);
     hessians -= outerProduct(wave.xxy * wave.xyy, values);
   }
   return vec2(
@@ -77,10 +81,11 @@ vec2 glassSurface() {
 }
 
 vec3 frostedGlass(vec2 normal, float distancePx) {
-  // Bend the image at the rim. Small random shifts only show up where
-  // adjacent samples of the blurred backdrop have different colors.
-  float rim = 1.0 - smoothstep(0.0, 32.0, distancePx);
-  vec2 shiftPx = 6.0 * rim * normal + 3.5 * glassSurface();
+  // Refract the highlight and the backdrop through the same grain.
+  vec2 grainPx = 3.5 * glassSurface();
+  float rimDistance = distancePx + dot(grainPx, normal);
+  float rim = 1.0 - smoothstep(0.0, 32.0, rimDistance);
+  vec2 shiftPx = 6.0 * rim * normal + grainPx;
   vec2 uv = vUv + shiftPx * uPixelRatio / uResolution;
   vec3 behind = textureLod(uBackdrop, uv, 0.0).rgb;
 

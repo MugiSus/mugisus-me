@@ -6,6 +6,9 @@ import vertexShader from './vertex.vert?raw';
 const COLORS = [0xfed766, 0x00c4d8, 0xe6e6ea, 0xf4f4f8];
 const BLUR_PX = 16;
 const SCROLL_90_PERCENT_MS = 50;
+// Sampling moves opposite the visible motion. WebGL's positive Y points up.
+const BACKGROUND_DRIFT = [0.005, -0.001] as const;
+const GLASS_DRIFT = [0.001, -0.005] as const;
 
 // Seed the spectrum once so scrolling back samples the same 3D field.
 function createSpectrum() {
@@ -119,10 +122,11 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   const scroll = gl.getUniformLocation(program, 'uScroll');
   const glass = gl.getUniformLocation(program, 'uGlass');
   const pixelRatio = gl.getUniformLocation(program, 'uPixelRatio');
-  gl.uniform4fv(
-    gl.getUniformLocation(program, 'uSpectrum[0]'),
-    createSpectrum(),
-  );
+  const spectrum = createSpectrum();
+  const glassRotation = gl.getUniformLocation(program, 'uGlassRotation[0]');
+  const rotations = new Float32Array(spectrum.length / 2);
+  gl.uniform4fv(gl.getUniformLocation(program, 'uSpectrum[0]'), spectrum);
+  gl.uniform2f(gl.getUniformLocation(program, 'uDrift'), ...BACKGROUND_DRIFT);
   gl.uniform3fv(
     gl.getUniformLocation(program, 'uColors[0]'),
     COLORS.flatMap((hex) => [
@@ -143,6 +147,16 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     if (!blurWidth || !blurHeight) return;
     gl.uniform1f(time, seconds);
     gl.uniform1f(scroll, backgroundScroll);
+
+    // Rotate each wave once per frame so both layers share the per-pixel sin/cos.
+    const dx = (GLASS_DRIFT[0] - BACKGROUND_DRIFT[0]) * seconds;
+    const dy = (GLASS_DRIFT[1] - BACKGROUND_DRIFT[1]) * seconds;
+    for (let i = 0; i < spectrum.length; i += 4) {
+      const phase = spectrum[i] * dx + spectrum[i + 1] * dy;
+      rotations[i / 2] = Math.cos(phase);
+      rotations[i / 2 + 1] = Math.sin(phase);
+    }
+    gl.uniform2fv(glassRotation, rotations);
 
     if (blur && step) {
       // Only the backdrop seen through the glass needs a filtered copy.
