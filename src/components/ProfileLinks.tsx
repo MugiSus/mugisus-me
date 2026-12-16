@@ -8,7 +8,7 @@ const profiles = [
 
 export default function ProfileLinks() {
   return (
-    <ul class='-m-2 flex gap-2'>
+    <ul class='-m-2 flex gap-0 sm:gap-2'>
       <For each={profiles}>
         {(profile) => (
           <li>
