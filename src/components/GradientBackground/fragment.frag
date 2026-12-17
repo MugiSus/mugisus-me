@@ -2,7 +2,7 @@
 precision highp float;
 precision highp int;
 
-uniform vec3 uColors[4];
+uniform vec3 uColors[5];
 uniform vec4 uSpectrum[20];
 uniform vec2 uGlassRotation[20];
 uniform sampler2D uBackdrop;
@@ -14,7 +14,9 @@ in vec3 vNoisePosition;
 in vec2 vUv;
 out vec4 fragColor;
 
-const vec3 levels = vec3(-0.2, 0.2, 0.6);
+// Map the palette stops from [0, 1] to the signed noise field.
+const vec4 levels = vec4(0.25, 0.4, 0.6, 0.75) * 2.0 - 1.0;
+const float glassHalfWidth = 0.2;
 const vec3 lumaWeights = vec3(0.2126, 0.7152, 0.0722);
 
 float roundContour(float field, vec2 gradient, vec3 hessian) {
@@ -56,10 +58,11 @@ vec2 noiseLayers() {
 
 vec3 palette(float field) {
   float edge = max(0.6 * fwidth(field), 1e-6);
-  vec3 blend = smoothstep(levels - edge, levels + edge, vec3(field));
+  vec4 blend = smoothstep(levels - edge, levels + edge, vec4(field));
   vec3 color = mix(uColors[0], uColors[1], blend.x);
   color = mix(color, uColors[2], blend.y);
-  return mix(color, uColors[3], blend.z);
+  color = mix(color, uColors[3], blend.z);
+  return mix(color, uColors[4], blend.w);
 }
 
 // Stable, zero-centered refraction offsets. Noise never changes brightness.
@@ -83,10 +86,9 @@ vec2 glassSurface() {
 
 vec3 glassColor(vec2 uv, float rim) {
   vec3 behind = textureLod(uBackdrop, uv, 0.0).rgb;
-  // Screen the rim over color. On the two pale tones, blend toward their
-  // midpoint so the glass lifts gray and shades white without reversing them.
   vec3 highlight = behind + (1.0 - behind) * (0.26 * rim);
-  vec3 midpoint = mix(uColors[2], uColors[3], 0.5);
+  // Keep the glass tint halfway between the initial gray (#e6e6ea) and white.
+  const vec3 midpoint = mix(vec3(230.0, 230.0, 234.0) / 255.0, vec3(1.0), 0.5);
   vec3 neutral = mix(behind, midpoint, 0.35 + 0.4 * rim);
   float luma = dot(behind, lumaWeights);
   return mix(highlight, neutral, smoothstep(0.85, 0.90, luma));
@@ -123,8 +125,7 @@ void main() {
   vec2 fields = noiseLayers();
   vec3 color = palette(fields.x);
   if (uGlass) {
-    // Only the band between the first two levels reveals the blurred backdrop.
-    float inside = min(fields.y - levels.x, levels.y - fields.y);
+    float inside = glassHalfWidth - abs(fields.y);
     float edge = max(0.6 * fwidth(fields.y), 1e-6);
     float mask = smoothstep(-edge, edge, inside);
     vec2 gradient = vec2(dFdx(inside), dFdy(inside));

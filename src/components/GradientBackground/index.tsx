@@ -3,9 +3,12 @@ import blurShader from './blur.frag?raw';
 import fragmentShader from './fragment.frag?raw';
 import vertexShader from './vertex.vert?raw';
 
-const COLORS = [0xe6e6ea, 0xffffff, 0xe6e6ea, 0xffffff];
+const COLORS = [0xffffff, 0xfed766, 0xffffff, 0x00c4d8, 0xffffff];
 const BLUR_PX = 16;
+const NOISE_SCALE_PX = 2400;
 const SCROLL_90_PERCENT_MS = 200;
+const BACKGROUND_SCROLL_FACTOR = 0.5;
+const GLASS_SCROLL_FACTOR = 0.25;
 // Sampling moves opposite the visible motion. WebGL's positive Y points up.
 const BACKGROUND_DRIFT = [0.005, -0.001] as const;
 const GLASS_DRIFT = [0.001, -0.005] as const;
@@ -128,15 +131,14 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   gl.useProgram(program);
 
   const resolution = gl.getUniformLocation(program, 'uResolution');
-  const time = gl.getUniformLocation(program, 'uTime');
-  const scroll = gl.getUniformLocation(program, 'uScrollCssPx');
+  const noiseSize = gl.getUniformLocation(program, 'uNoiseSize');
+  const noiseOrigin = gl.getUniformLocation(program, 'uNoiseOrigin');
   const glass = gl.getUniformLocation(program, 'uGlass');
   const pixelRatio = gl.getUniformLocation(program, 'uPixelRatio');
   const spectrum = createSpectrum();
   const glassRotation = gl.getUniformLocation(program, 'uGlassRotation[0]');
   const rotations = new Float32Array(spectrum.length / 2);
   gl.uniform4fv(gl.getUniformLocation(program, 'uSpectrum[0]'), spectrum);
-  gl.uniform2f(gl.getUniformLocation(program, 'uDrift'), ...BACKGROUND_DRIFT);
   gl.uniform3fv(
     gl.getUniformLocation(program, 'uColors[0]'),
     COLORS.flatMap((hex) => [
@@ -148,6 +150,7 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
 
   let seconds = 0;
   let backgroundScroll = window.scrollY;
+  let noisePerCssPx = 0;
   let lastTime = performance.now();
   let frameId: number;
   let blurWidth = 0;
@@ -155,12 +158,20 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
 
   const draw = () => {
     if (!blurWidth || !blurHeight) return;
-    gl.uniform1f(time, seconds);
-    gl.uniform1f(scroll, backgroundScroll);
+    const scrollY = backgroundScroll * noisePerCssPx;
+    const backgroundY =
+      BACKGROUND_DRIFT[1] * seconds - BACKGROUND_SCROLL_FACTOR * scrollY;
+    const glassY = GLASS_DRIFT[1] * seconds - GLASS_SCROLL_FACTOR * scrollY;
+    gl.uniform3f(
+      noiseOrigin,
+      BACKGROUND_DRIFT[0] * seconds,
+      backgroundY,
+      seconds * 0.002 + backgroundScroll / 6400,
+    );
 
     // Rotate each wave once per frame so both layers share the per-pixel sin/cos.
     const dx = (GLASS_DRIFT[0] - BACKGROUND_DRIFT[0]) * seconds;
-    const dy = (GLASS_DRIFT[1] - BACKGROUND_DRIFT[1]) * seconds;
+    const dy = glassY - backgroundY;
     for (let i = 0; i < spectrum.length; i += 4) {
       const phase = spectrum[i] * dx + spectrum[i + 1] * dy;
       rotations[i / 2] = Math.cos(phase);
@@ -212,6 +223,12 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     scratch.resize(blurWidth, blurHeight);
     gl.uniform1f(pixelRatio, dpr);
     gl.uniform2f(resolution, canvas.width, canvas.height);
+    noisePerCssPx = dpr / NOISE_SCALE_PX;
+    gl.uniform2f(
+      noiseSize,
+      canvas.width / NOISE_SCALE_PX,
+      canvas.height / NOISE_SCALE_PX,
+    );
     draw();
   };
 
