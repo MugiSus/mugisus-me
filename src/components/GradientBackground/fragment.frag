@@ -123,7 +123,7 @@ void main() {
   vec2 fields = noiseLayers();
   vec3 color = palette(fields.x);
   if (uGlass) {
-    // Only the second layer's cyan band reveals the blurred backdrop.
+    // Only the band between the first two levels reveals the blurred backdrop.
     float inside = min(fields.y - levels.x, levels.y - fields.y);
     float edge = max(0.6 * fwidth(fields.y), 1e-6);
     float mask = smoothstep(-edge, edge, inside);

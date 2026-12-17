@@ -14,8 +14,12 @@
 body {
   background: #ffffff00;
   /* color: rgb(var(--foreground-rgb)); */
-  font-family: 'helvetica-neue-lt-pro', sans-serif;
-  @apply font-medium tracking-wide text-emerald-900;
+  @apply font-helvetica font-light tracking-wide text-emerald-900;
+}
+
+[lang='ja'] {
+  font-family: 'dnp-shuei-gothic-kin-std', sans-serif;
+  @apply font-normal;
 }
 
 a {
@@ -23,6 +27,7 @@ a {
 }
 
 @theme {
+  --font-helvetica: 'helvetica-neue-lt-pro', sans-serif;
   --spacing-page: 2rem;
 
   --animate-heart-float: heart-float 1.2s cubic-bezier(0.37, 0, 0.63, 1)

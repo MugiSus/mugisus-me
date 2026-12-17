@@ -3,7 +3,7 @@ import blurShader from './blur.frag?raw';
 import fragmentShader from './fragment.frag?raw';
 import vertexShader from './vertex.vert?raw';
 
-const COLORS = [0xfed766, 0x00c4d8, 0xe6e6ea, 0xf4f4f8];
+const COLORS = [0xe6e6ea, 0xffffff, 0xe6e6ea, 0xffffff];
 const BLUR_PX = 16;
 const SCROLL_90_PERCENT_MS = 200;
 // Sampling moves opposite the visible motion. WebGL's positive Y points up.

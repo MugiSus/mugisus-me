@@ -6,12 +6,15 @@ import ProfileLinks from './ProfileLinks';
 export default function HomePage() {
   return (
     <main class='flex min-h-dvh flex-col justify-between gap-12 p-page'>
-      <div class='flex flex-col gap-0.5 text-4xl'>
+      <div class='flex flex-col gap-1 text-4xl'>
         <h1>
           <A href='/'>mugisus</A>
         </h1>
         <p>
-          <A href='/'>masayuki minato</A>
+          <A href='/'>Masayuki Minato</A>
+        </p>
+        <p lang='ja' class='mt-0.5 text-3xl'>
+          <A href='/'>湊 真之</A>
         </p>
       </div>
 
