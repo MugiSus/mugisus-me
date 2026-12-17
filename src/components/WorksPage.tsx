@@ -33,7 +33,7 @@ export default function WorksPage(props: WorksPageProps) {
               ) : (
                 <p>{work.title}</p>
               )}
-              <time class='shrink-0 text-lg font-bold'>
+              <time class='shrink-0 text-lg font-medium'>
                 {work.date.replaceAll('-', '.')}
               </time>
             </li>
