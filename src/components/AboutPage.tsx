@@ -22,7 +22,7 @@ export default function AboutPage() {
         <div class='flex max-w-[40ch] flex-col gap-6 text-xl leading-snug text-pretty sm:text-2xl'>
           <p lang='ja' class='text-xl leading-relaxed'>
             <time class='font-helvetica text-[22px] font-light'>2003</time>
-            年生まれ。タフでクールなフロントエンドを信念に日日バイブコードで研鑽を積み、フォントとユーザーインターフェースとメディアアートの研究をします。慶應義塾大学大学院（政策・メディア研究科）。
+            年生まれ。タフでクールなフロントエンドを信条に日日バイブコードで研鑽を積み、フォントとユーザーインターフェースとメディアアートの研究をします。慶應義塾大学大学院（政策・メディア研究科）。
           </p>
           <p>
             Born in 2003. A firm believer in tough, cool front ends. Vibe codes
