@@ -12,7 +12,7 @@ tags:
 
 構成はいたってシンプルで、[mugisus.meリポジトリ](https://github.com/mugisus/mugisus-me) 中にmarkdownファイルを置いたらそれがなんやかんやパースされてビルドされるだけというものです。
 
-普通ブログを作ろうというとき、記事の編集と保存にはCMSというものを使用します。今回も[ヘッドレスCMS](https://blog.microcms.io/what-is-headlesscms/)で管理することを考えたのですが（実際[脇田研究会Webサイト](https://wakita.sfc.keio.ac.jp/)では[Sanity](https://www.sanity.io/)を使用しています）、管理画面にわざわざログインしたり面倒なwebhookを設定したりしなきゃいけなさそうで（実際[脇田研究会Webサイト](https://wakita.sfc.keio.ac.jp/)では面倒なwebhookを設定しています）適当なディレクトリにmdファイルを置いてgit pushするだけのほうがいいな…と思ったのもありこっちにしました。
+普通ブログを作ろうというとき、記事の編集と保存には[CMS](https://developer.mozilla.org/ja/docs/Glossary/CMS)を使用します。今回も[ヘッドレスCMS](https://blog.microcms.io/what-is-headlesscms/)で管理することを考えたのですが（実際[脇田研究会Webサイト](https://wakita.sfc.keio.ac.jp/)では[Sanity](https://www.sanity.io/)を使用しています）、管理画面にわざわざログインしたり面倒なwebhookを設定したりしなきゃいけなさそうで（実際[脇田研究会Webサイト](https://wakita.sfc.keio.ac.jp/)では面倒なwebhookを設定しています）適当なディレクトリにmdファイルを置いてgit pushするだけのほうがいいな…と思ったのもありこっちにしました。
 
 あとは大エーアイ時代だしプロジェクトの中に置いておけば適当なコーディングエージェントが勝手に見てくれて書いてくれるんじゃないかなと思いました。実際便利だと思います。ホットリロードもできるし！
 
