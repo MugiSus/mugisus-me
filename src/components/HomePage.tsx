@@ -26,6 +26,11 @@ export default function HomePage() {
             </ExternalLink>
           </li>
           <li>
+            <ExternalLink href='https://fontsnap.mugisus.me'>
+              Fontsnap (ShuffleSnap x Google Fonts)
+            </ExternalLink>
+          </li>
+          <li>
             <ExternalLink href='https://archaeology.mugisus.me'>
               archaeology.dep
             </ExternalLink>
