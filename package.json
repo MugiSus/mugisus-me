@@ -22,11 +22,18 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@shikijs/markdown-it": "^4.8.2",
+    "@shikijs/transformers": "^4.8.2",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.5",
     "eslint-plugin-solid": "^0.18.1",
+    "markdown-it": "^15.2.1",
+    "markdown-it-anchor": "^10.1.0",
+    "markdown-it-github-alerts": "^1.0.1",
     "oxfmt": "0.73.0",
     "oxlint": "1.88.0",
+    "shiki": "^4.8.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"
   },

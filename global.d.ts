@@ -21,3 +21,10 @@ declare module '*.svg?component-solid' {
   const content: Component<ComponentProps<'svg'>>;
   export default content;
 }
+
+declare module '*.md' {
+  import type { CompiledMarkdownPost } from './vite-markdown';
+
+  const post: CompiledMarkdownPost;
+  export default post;
+}

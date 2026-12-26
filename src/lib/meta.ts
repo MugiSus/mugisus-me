@@ -1,0 +1,72 @@
+import { getPostBySlug } from '~/lib/blogs';
+
+const SITE_URL = 'https://mugisus.me';
+const DEFAULT_TITLE = 'mugisus';
+const DEFAULT_DESCRIPTION = 'A portfolio of mugisus';
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  ogDescription: string;
+  url: string;
+  publishedTime?: string;
+}
+
+export function getPageMeta(pathname: string): PageMeta {
+  const normalized =
+    pathname.length > 1 && pathname.endsWith('/')
+      ? pathname.slice(0, -1)
+      : pathname;
+
+  if (normalized.startsWith('/blogs/')) {
+    const slug = decodeURIComponent(normalized.slice('/blogs/'.length));
+    const post = getPostBySlug(slug);
+    if (post) {
+      const title = `${post.frontmatter.title} - ${DEFAULT_TITLE}`;
+      const description = post.frontmatter.description ?? post.excerpt;
+      return {
+        title,
+        description: description || DEFAULT_DESCRIPTION,
+        ogDescription: description,
+        url: `${SITE_URL}/blogs/${post.slug}`,
+        publishedTime: post.frontmatter.date
+          ? `${post.frontmatter.date}T00:00:00+09:00`
+          : undefined,
+      };
+    }
+  }
+
+  if (normalized === '/blogs') {
+    return {
+      title: `blogs - ${DEFAULT_TITLE}`,
+      description: 'Blogs by mugisus',
+      ogDescription: '',
+      url: `${SITE_URL}/blogs`,
+    };
+  }
+
+  if (normalized === '/works') {
+    return {
+      title: `works - ${DEFAULT_TITLE}`,
+      description: 'Works by mugisus',
+      ogDescription: '',
+      url: `${SITE_URL}/works`,
+    };
+  }
+
+  if (normalized === '/about') {
+    return {
+      title: `about - ${DEFAULT_TITLE}`,
+      description: DEFAULT_DESCRIPTION,
+      ogDescription: '',
+      url: `${SITE_URL}/about`,
+    };
+  }
+
+  return {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    ogDescription: '',
+    url: `${SITE_URL}/`,
+  };
+}

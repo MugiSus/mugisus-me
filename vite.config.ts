@@ -2,9 +2,15 @@ import { defineConfig } from 'vite';
 import { nitro } from 'nitro/vite';
 import { solidStart } from '@solidjs/start/config';
 import tailwindcss from '@tailwindcss/vite';
+import { markdownPlugin } from './vite-markdown';
 
 export default defineConfig({
-  plugins: [tailwindcss(), solidStart({ devOverlay: false }), nitro()],
+  plugins: [
+    markdownPlugin(),
+    tailwindcss(),
+    solidStart({ devOverlay: false }),
+    nitro(),
+  ],
   nitro: {
     preset: 'vercel',
   },

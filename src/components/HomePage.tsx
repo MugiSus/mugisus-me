@@ -54,6 +54,7 @@ export default function HomePage() {
         <nav class='flex flex-col gap-2'>
           <PageLink href='/about'>about</PageLink>
           <PageLink href='/works'>works</PageLink>
+          <PageLink href='/blogs'>blogs</PageLink>
         </nav>
         <ProfileLinks />
       </div>

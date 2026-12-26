@@ -1,7 +1,15 @@
-import { Suspense, type ParentProps } from 'solid-js';
+import { useLocation } from '@solidjs/router';
+import { createEffect, Suspense, type ParentProps } from 'solid-js';
 import GradientBackground from '~/components/GradientBackground';
+import { getPageMeta } from '~/lib/meta';
 
 export default function AppRoot(props: ParentProps) {
+  const location = useLocation();
+
+  createEffect(() => {
+    document.title = getPageMeta(location.pathname).title;
+  });
+
   return (
     <>
       <GradientBackground />
