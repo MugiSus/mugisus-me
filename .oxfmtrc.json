@@ -50,7 +50,8 @@
     ".gitignore",
     ".vercel/",
     ".nitro/",
-    "pnpm-lock.yaml"
+    "pnpm-lock.yaml",
+    "src/content/blogs/"
   ],
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "overrides": [
