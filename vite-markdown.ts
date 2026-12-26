@@ -245,7 +245,7 @@ export function markdownPlugin(): Plugin {
         toc.push({ id: headingId, text, level });
       }
 
-      const html = md.render(body, env);
+      const html = md.renderer.render(tokens, md.options, env);
       const slug =
         typeof data.slug === 'string' && data.slug.trim()
           ? data.slug.trim()

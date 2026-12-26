@@ -15,8 +15,8 @@ export default defineConfig({
     preset: 'vercel',
   },
   optimizeDeps: {
-    // The lazy dev overlay needs its CommonJS dependencies pre-bundled.
-    include: ['@solidjs/start > @jridgewell/trace-mapping'],
+    // Pre-bundle route-lazy dependencies upfront to avoid 504 Outdated Optimize Dep during dev navigation.
+    include: ['@solidjs/start > @jridgewell/trace-mapping', 'yaml'],
   },
   server: {
     host: true,
