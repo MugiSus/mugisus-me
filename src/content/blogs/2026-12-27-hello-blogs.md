@@ -32,7 +32,7 @@ Anthony Fu（[X/antfu7](https://twitter.com/antfu)）さんの個人サイト（
 
 頑張ります。どういう内容を書くかはまだ決めていませんが、自分の作品に関するメモや技術的なことを中心に書いていく予定です。今年中に[Fontsnap](https://fontsnap.mugisus.me/)の解説記事が書けたら◎。
 
-勝手にキーワードっぽいのを見つけて[Cosense](https://scrapbox.io/)みたいにハイパーリンクを貼って関連記事を接続してくれる機能もつけたいです。というか昨日橋本麦さんと話しててその話が即座にブログ（[garden.ooo](https://baku89.com/garden)）に記録されてたのが本当に素敵でその衝動で作っています。なので当面の目標は[garden.ooo](https://baku89.com/garden)です。橋本麦さんすごい優しい方だった。
+勝手にキーワードっぽいのを見つけて[Cosense](https://scrapbox.io/)みたいにハイパーリンクを貼って関連記事を接続してくれる機能もつけたいです。というか昨日橋本麦さんと話しててその話が即座にブログ（[garden.ooo](https://baku89.com/garden)）に記録されてたのが本当に素敵でその衝動で作っています。なので当面の目標は[garden.ooo](https://baku89.com/garden)です。橋本麦さんすごい優しかった。
 
 ## おわりに
 
