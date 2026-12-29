@@ -1,5 +1,9 @@
 @import 'tailwindcss';
+@import 'markdown-it-github-alerts/styles/github-colors-light.css';
+@import 'markdown-it-github-alerts/styles/github-base.css';
 @import './styles/prose.css';
+
+@plugin '@tailwindcss/typography';
 
 /* @media (prefers-color-scheme: dark) {
   :root {
