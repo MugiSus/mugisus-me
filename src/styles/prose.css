@@ -1,60 +1,28 @@
-/* antfu.me-inspired Markdown prose typography harmonized with mugisus.me */
+/* Minimal overrides on top of @tailwindcss/typography for mugisus.me */
 
 .prose {
-  color: var(--color-emerald-950);
-  font-family: var(--font-mixed);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.9;
-  letter-spacing: 0.02em;
+  --tw-prose-body: var(--color-emerald-950);
+  --tw-prose-headings: var(--color-emerald-900);
+  --tw-prose-lead: var(--color-emerald-900);
+  --tw-prose-links: var(--color-emerald-900);
+  --tw-prose-bold: var(--color-emerald-950);
+  --tw-prose-counters: rgb(6 78 59 / 0.55);
+  --tw-prose-bullets: rgb(6 78 59 / 0.45);
+  --tw-prose-hr: rgb(6 78 59 / 0.25);
+  --tw-prose-quotes: rgb(6 78 59 / 0.85);
+  --tw-prose-quote-borders: rgb(6 78 59 / 0.35);
+  --tw-prose-captions: rgb(6 78 59 / 0.65);
+  --tw-prose-code: var(--color-emerald-950);
+  --tw-prose-th-borders: rgb(6 78 59 / 0.28);
+  --tw-prose-td-borders: rgb(6 78 59 / 0.14);
+
   text-autospace: normal;
   overflow-wrap: break-word;
 }
 
-.prose > :first-child {
-  margin-top: 0;
-}
-
-.prose > :last-child {
-  margin-bottom: 0;
-}
-
-/* Headings & anchor links */
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4 {
+.prose :is(h1, h2, h3, h4) {
   position: relative;
-  color: var(--color-emerald-900);
-  font-weight: 500;
-  line-height: 1.4;
   scroll-margin-top: 5.5rem;
-}
-
-.prose h1 {
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
-  font-size: 1.875rem;
-}
-
-.prose h2 {
-  margin-top: 2.75rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px dashed rgb(6 78 59 / 0.18);
-  font-size: 1.45rem;
-}
-
-.prose h3 {
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
-  font-size: 1.175rem;
-}
-
-.prose h4 {
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  font-size: 1rem;
 }
 
 .prose .header-anchor {
@@ -68,10 +36,7 @@
   transition: opacity 0.2s ease;
 }
 
-.prose h1:hover .header-anchor,
-.prose h2:hover .header-anchor,
-.prose h3:hover .header-anchor,
-.prose h4:hover .header-anchor,
+.prose :is(h1, h2, h3, h4):hover .header-anchor,
 .prose .header-anchor:focus-visible {
   opacity: 0.55;
 }
@@ -89,320 +54,6 @@
   }
 }
 
-/* Paragraphs & inline elements */
-.prose p {
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
-}
-
-.prose a:not(.header-anchor) {
-  color: var(--color-emerald-900);
-  text-decoration-line: underline;
-  text-decoration-style: dashed;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: rgb(6 78 59 / 0.45);
-  text-underline-offset: 4px;
-  transition:
-    text-decoration-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.prose a:not(.header-anchor):hover {
-  text-decoration-style: solid;
-  text-decoration-color: rgb(6 78 59 / 0.9);
-}
-
-.prose strong {
-  color: var(--color-emerald-950);
-  font-weight: 600;
-}
-
-.prose em {
-  font-style: italic;
-}
-
-.prose del {
-  opacity: 0.65;
-}
-
-.prose hr {
-  width: 4.5rem;
-  margin: 3rem auto;
-  border: 0;
-  border-top: 1px dashed rgb(6 78 59 / 0.3);
-}
-
-/* Lists */
-.prose ul,
-.prose ol {
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
-  padding-left: 1.5rem;
-}
-
-.prose ul {
-  list-style-type: disc;
-}
-
-.prose ol {
-  list-style-type: decimal;
-}
-
-.prose li {
-  margin-top: 0.4rem;
-  margin-bottom: 0.4rem;
-}
-
-.prose li::marker {
-  color: rgb(6 78 59 / 0.5);
-}
-
-.prose li > ul,
-.prose li > ol {
-  margin-top: 0.35rem;
-  margin-bottom: 0.35rem;
-}
-
-/* Blockquote */
-.prose blockquote {
-  margin: 1.5rem 0;
-  padding: 0.35rem 0 0.35rem 1.15rem;
-  border-left: 2px solid rgb(6 78 59 / 0.35);
-  color: rgb(6 78 59 / 0.82);
-}
-
-.prose blockquote > :first-child {
-  margin-top: 0;
-}
-
-.prose blockquote > :last-child {
-  margin-bottom: 0;
-}
-
-/* Inline code */
-.prose :not(pre) > code {
-  padding: 0.14em 0.4em;
-  border: 1px solid rgb(6 78 59 / 0.12);
-  border-radius: 0.35rem;
-  background-color: rgb(255 255 255 / 0.72);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.86em;
-  font-weight: 400;
-}
-
-/* Shiki code blocks */
-.prose .code-block {
-  position: relative;
-  margin: 1.75rem 0;
+.prose pre.shiki {
   border: 1px solid rgb(6 78 59 / 0.14);
-  border-radius: 0.75rem;
-  background-color: rgb(255 255 255 / 0.84);
-  backdrop-filter: blur(8px);
-  overflow: hidden;
-}
-
-.prose .code-block pre.shiki {
-  margin: 0;
-  padding: 1.15rem 1.25rem;
-  background-color: transparent !important;
-  overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
-  line-height: 1.7;
-  tab-size: 2;
-}
-
-.prose .code-block pre.shiki code {
-  display: block;
-  width: fit-content;
-  min-width: 100%;
-  background: transparent;
-  font-family: inherit;
-}
-
-.prose .code-block-lang {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.85rem;
-  z-index: 1;
-  color: rgb(6 78 59 / 0.45);
-  font-family: var(--font-helvetica);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: lowercase;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.prose .code-block-copy {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.6rem;
-  z-index: 2;
-  padding: 0.18rem 0.5rem;
-  border: 1px solid rgb(6 78 59 / 0.16);
-  border-radius: 0.4rem;
-  background-color: rgb(255 255 255 / 0.9);
-  color: var(--color-emerald-900);
-  font-family: var(--font-helvetica);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  opacity: 0;
-  cursor: pointer;
-  transition:
-    opacity 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.prose .code-block:hover .code-block-lang {
-  opacity: 0;
-}
-
-.prose .code-block:hover .code-block-copy,
-.prose .code-block-copy:focus-visible,
-.prose .code-block-copy[data-copied='true'] {
-  opacity: 1;
-}
-
-.prose .code-block-copy:hover {
-  background-color: rgb(236 253 245 / 0.95);
-}
-
-/* Shiki transformer states */
-.prose pre.shiki .line {
-  display: inline-block;
-  width: 100%;
-  padding: 0 0.25rem;
-  border-radius: 0.2rem;
-}
-
-.prose pre.shiki .line.highlighted {
-  background-color: rgb(6 78 59 / 0.08);
-}
-
-.prose pre.shiki .line.diff.add {
-  background-color: rgb(16 185 129 / 0.14);
-}
-
-.prose pre.shiki .line.diff.remove {
-  background-color: rgb(244 63 94 / 0.12);
-}
-
-.prose pre.shiki .line.highlighted.error {
-  background-color: rgb(244 63 94 / 0.14);
-}
-
-.prose pre.shiki .line.highlighted.warning {
-  background-color: rgb(245 158 11 / 0.16);
-}
-
-.prose pre.shiki.has-focused .line:not(.focused) {
-  opacity: 0.45;
-  filter: blur(0.6px);
-  transition:
-    opacity 0.25s ease,
-    filter 0.25s ease;
-}
-
-.prose pre.shiki.has-focused:hover .line:not(.focused) {
-  opacity: 1;
-  filter: none;
-}
-
-/* Tables */
-.prose table {
-  width: 100%;
-  margin: 1.75rem 0;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-  overflow-x: auto;
-  display: block;
-}
-
-.prose th,
-.prose td {
-  padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid rgb(6 78 59 / 0.14);
-  text-align: left;
-}
-
-.prose th {
-  color: var(--color-emerald-900);
-  font-weight: 600;
-  border-bottom-width: 1.5px;
-  border-bottom-color: rgb(6 78 59 / 0.28);
-}
-
-/* Images */
-.prose img {
-  display: block;
-  max-width: 100%;
-  margin: 1.75rem auto;
-  border-radius: 0.65rem;
-}
-
-/* GitHub Alerts */
-.prose .markdown-alert {
-  margin: 1.5rem 0;
-  padding: 0.85rem 1.1rem;
-  border-left: 3px solid rgb(6 78 59 / 0.45);
-  border-radius: 0 0.6rem 0.6rem 0;
-  background-color: rgb(255 255 255 / 0.72);
-  backdrop-filter: blur(6px);
-}
-
-.prose .markdown-alert > :last-child {
-  margin-bottom: 0;
-}
-
-.prose .markdown-alert-title {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 0;
-  margin-bottom: 0.45rem;
-  font-family: var(--font-helvetica);
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-.prose .markdown-alert-title svg {
-  fill: currentColor;
-  flex-shrink: 0;
-}
-
-.prose .markdown-alert-note {
-  border-left-color: #0284c7;
-}
-.prose .markdown-alert-note .markdown-alert-title {
-  color: #0369a1;
-}
-
-.prose .markdown-alert-tip {
-  border-left-color: #059669;
-}
-.prose .markdown-alert-tip .markdown-alert-title {
-  color: #047857;
-}
-
-.prose .markdown-alert-important {
-  border-left-color: #7c3aed;
-}
-.prose .markdown-alert-important .markdown-alert-title {
-  color: #6d28d9;
-}
-
-.prose .markdown-alert-warning {
-  border-left-color: #d97706;
-}
-.prose .markdown-alert-warning .markdown-alert-title {
-  color: #b45309;
-}
-
-.prose .markdown-alert-caution {
-  border-left-color: #dc2626;
-}
-.prose .markdown-alert-caution .markdown-alert-title {
-  color: #b91c1c;
 }

@@ -1,11 +1,5 @@
 import path from 'node:path';
 import Shiki from '@shikijs/markdown-it';
-import {
-  transformerNotationDiff,
-  transformerNotationErrorLevel,
-  transformerNotationFocus,
-  transformerNotationHighlight,
-} from '@shikijs/transformers';
 import MarkdownIt from 'markdown-it';
 import anchor from 'markdown-it-anchor';
 import GitHubAlerts from 'markdown-it-github-alerts';
@@ -120,14 +114,6 @@ function extractSlugAndDate(filePath: string): {
   return { slug: base };
 }
 
-function escapeHtmlAttr(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-}
-
 function normalizeDate(value: unknown, fallback?: string): string {
   if (value instanceof Date) {
     return value.toISOString().slice(0, 10);
@@ -145,17 +131,7 @@ async function createMarkdownRenderer() {
     typographer: true,
   });
 
-  md.use(
-    await Shiki({
-      theme: 'vitesse-light',
-      transformers: [
-        transformerNotationDiff({ matchAlgorithm: 'v3' }),
-        transformerNotationHighlight({ matchAlgorithm: 'v3' }),
-        transformerNotationFocus({ matchAlgorithm: 'v3' }),
-        transformerNotationErrorLevel({ matchAlgorithm: 'v3' }),
-      ],
-    }),
-  );
+  md.use(await Shiki({ theme: 'vitesse-light' }));
 
   md.use(anchor, {
     slugify: slugifyHeading,
@@ -183,22 +159,6 @@ async function createMarkdownRenderer() {
     }
     return defaultLinkOpen(tokens, idx, options, env, self);
   };
-
-  // Wrap fenced code blocks with a language label and copy button.
-  const defaultFence = md.renderer.rules.fence;
-  if (defaultFence) {
-    md.renderer.rules.fence = (tokens, idx, options, env, self) => {
-      const token = tokens[idx];
-      const lang = token.info.trim().split(/\s+/)[0] ?? '';
-      const rendered = defaultFence(tokens, idx, options, env, self);
-      const label = lang
-        ? `<span class="code-block-lang">${escapeHtmlAttr(lang)}</span>`
-        : '';
-      const copyButton = `<button type="button" class="code-block-copy" data-copy-code aria-label="Copy code">copy</button>`;
-
-      return `<div class="code-block">${label}${copyButton}${rendered}</div>`;
-    };
-  }
 
   return md;
 }

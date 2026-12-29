@@ -8,27 +8,6 @@ interface BlogPostPageProps {
 }
 
 export default function BlogPostPage(props: BlogPostPageProps) {
-  const handleProseClick = (event: MouseEvent) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-    const button = target.closest<HTMLButtonElement>('[data-copy-code]');
-    if (!button) return;
-
-    const codeText =
-      button.closest('.code-block')?.querySelector('pre code')?.textContent ??
-      '';
-    if (!codeText) return;
-
-    void navigator.clipboard.writeText(codeText).then(() => {
-      button.dataset.copied = 'true';
-      button.textContent = 'copied';
-      window.setTimeout(() => {
-        delete button.dataset.copied;
-        button.textContent = 'copy';
-      }, 1600);
-    });
-  };
-
   return (
     <main class='relative min-h-dvh px-page pt-28 pb-32 sm:pt-32'>
       <A
@@ -79,8 +58,7 @@ export default function BlogPostPage(props: BlogPostPageProps) {
 
           {/* HTML is compiled from local Markdown files at build time via vite-markdown.ts */}
           <div
-            class='prose'
-            onClick={handleProseClick}
+            class='prose max-w-none font-mixed'
             // oxlint-disable-next-line solid/no-innerhtml
             innerHTML={props.post.html}
           />
