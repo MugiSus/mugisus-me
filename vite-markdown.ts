@@ -67,16 +67,23 @@ function splitFrontmatter(source: string): {
   };
 }
 
-function extractExcerpt(markdown: string, maxLength = 120): string {
+function extractExcerpt(markdown: string, maxLength = 140): string {
   const plain = markdown
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(
+      /^>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][^\n]*(?:\r?\n>[^\n]*)*/gim,
+      ' ',
+    )
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/^>+\s*(\[![A-Z]+\])?/gm, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/^>+\s*/gm, '')
     .replace(/^#{1,6}\s+.*$/gm, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/[*_~]/g, '')
     .replace(/\s+/g, ' ')
+    .replace(/([。、！？）」』】])\s+/g, '$1')
     .trim();
 
   if (plain.length <= maxLength) return plain;
@@ -228,7 +235,9 @@ export function markdownPlugin(): Plugin {
         date: normalizeDate(data.date, inferredDate),
         updated: normalizeDate(data.updated ?? data.modified) || undefined,
         description:
-          typeof data.description === 'string' ? data.description : undefined,
+          typeof data.description === 'string' && data.description.trim()
+            ? data.description.trim()
+            : undefined,
         lang: data.lang === 'en' ? 'en' : 'ja',
         draft: data.draft === true,
         tags: Array.isArray(data.tags)

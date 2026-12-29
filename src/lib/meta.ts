@@ -35,7 +35,7 @@ export function getPageMeta(pathname: string): PageMeta {
     const post = getPostBySlug(slug);
     if (post) {
       const title = `${post.frontmatter.title} - ${DEFAULT_TITLE}`;
-      const description = post.frontmatter.description ?? post.excerpt;
+      const description = post.frontmatter.description?.trim() || post.excerpt;
       const rawImage = post.ogImage ?? post.frontmatter.image;
       return {
         title,

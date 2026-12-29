@@ -133,13 +133,13 @@ export default function BlogPostPage(props: BlogPostPageProps) {
             目次
           </p>
           <nav>
-            <ul class='flex flex-col gap-1.5 text-sm leading-snug'>
+            <ul class='flex flex-col gap-2 text-sm leading-snug'>
               <For each={props.post.toc}>
                 {(item) => (
                   <li class={item.level === 3 ? 'pl-3' : undefined}>
                     <a
                       href={`#${item.id}`}
-                      class='block truncate font-mixed font-normal text-emerald-950/85 no-underline hover:text-emerald-950 hover:underline'
+                      class='block font-mixed font-normal text-emerald-950/85 no-underline hover:text-emerald-950 hover:underline'
                     >
                       {item.text}
                     </a>

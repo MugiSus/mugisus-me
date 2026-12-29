@@ -27,7 +27,7 @@ export default function BlogsPage(props: BlogsPageProps) {
             <li class='flex flex-col items-baseline gap-x-4 gap-y-1 md:flex-row'>
               <A
                 href={`/blogs/${post.slug}`}
-                class='font-mixed text-2xl leading-snug font-normal text-pretty md:text-3xl'
+                class='min-w-0 font-mixed text-2xl leading-snug font-normal text-pretty md:text-3xl'
               >
                 {post.frontmatter.title}
               </A>
