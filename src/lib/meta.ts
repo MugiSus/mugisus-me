@@ -10,6 +10,7 @@ export interface PageMeta {
   ogDescription: string;
   url: string;
   publishedTime?: string;
+  noindex?: boolean;
 }
 
 export function getPageMeta(pathname: string): PageMeta {
@@ -32,6 +33,7 @@ export function getPageMeta(pathname: string): PageMeta {
         publishedTime: post.frontmatter.date
           ? `${post.frontmatter.date}T00:00:00+09:00`
           : undefined,
+        noindex: post.frontmatter.draft ? true : undefined,
       };
     }
   }

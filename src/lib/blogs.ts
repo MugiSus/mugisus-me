@@ -13,11 +13,14 @@ const postModules = import.meta.glob<{ default: CompiledMarkdownPost }>(
 
 const allPosts: CompiledMarkdownPost[] = Object.values(postModules)
   .map((mod) => mod.default)
-  .filter((post) => import.meta.env.DEV || !post.frontmatter.draft)
   .toSorted((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
 
+const listedPosts: CompiledMarkdownPost[] = allPosts.filter(
+  (post) => import.meta.env.DEV || !post.frontmatter.draft,
+);
+
 export function getAllPosts(): CompiledMarkdownPost[] {
-  return allPosts;
+  return listedPosts;
 }
 
 export function getPostBySlug(slug: string): CompiledMarkdownPost | undefined {

@@ -25,6 +25,9 @@ export default createHandler((context) => {
               <link rel='apple-touch-icon' href='/apple-icon.png' />
               <title>{meta.title}</title>
               <meta name='description' content={meta.description} />
+              {meta.noindex ? (
+                <meta name='robots' content='noindex, nofollow' />
+              ) : null}
               <meta
                 name='keywords'
                 content='mugisus, 湊真之, 湊, 真之, Minato Masayuki, Masayuki Minato, Minato, Masayuki'
