@@ -72,12 +72,12 @@
 }
 
 .prose :not(pre) > code {
-  padding: 0.22em 0.38em;
+  margin-inline: 0.25em;
+  padding: 0.29em 0.38em 0.15em;
   border: 1px solid rgb(6 78 59 / 0.16);
   border-radius: 0.25rem;
   background: rgb(255 255 255 / 0.65);
   font-weight: 500;
-  vertical-align: 0.14em;
 }
 
 .prose :not(pre) > code::before,
