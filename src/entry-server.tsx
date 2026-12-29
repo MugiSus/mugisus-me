@@ -12,7 +12,11 @@ export default createHandler((context) => {
   return (
     <StartServer
       document={({ assets, children, scripts }) => {
-        const socialImage = `https://mugisus.me${randomSocialImage()}`;
+        const socialImage =
+          meta.image ?? `https://mugisus.me${randomSocialImage()}`;
+        const ogImageAlt = meta.image
+          ? (meta.imageAlt ?? meta.title)
+          : socialImageAlt;
         return (
           <html lang='en'>
             <head>
@@ -37,9 +41,13 @@ export default createHandler((context) => {
               <meta property='og:type' content='article' />
               <meta property='og:url' content={meta.url} />
               <meta property='og:image' content={socialImage} />
-              <meta property='og:image:width' content='1200' />
-              <meta property='og:image:height' content='630' />
-              <meta property='og:image:alt' content={socialImageAlt} />
+              {!meta.image ? (
+                <>
+                  <meta property='og:image:width' content='1200' />
+                  <meta property='og:image:height' content='630' />
+                </>
+              ) : null}
+              <meta property='og:image:alt' content={ogImageAlt} />
               <meta
                 property='article:published_time'
                 content={meta.publishedTime ?? '2026-04-07T09:00:00Z'}
@@ -50,7 +58,7 @@ export default createHandler((context) => {
               />
               <meta name='twitter:card' content='summary_large_image' />
               <meta name='twitter:image' content={socialImage} />
-              <meta name='twitter:image:alt' content={socialImageAlt} />
+              <meta name='twitter:image:alt' content={ogImageAlt} />
               <meta name='twitter:site' content='@mugisus' />
               <meta name='twitter:creator' content='@mugisus' />
               <meta name='twitter:title' content={meta.title} />

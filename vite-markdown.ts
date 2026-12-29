@@ -14,6 +14,8 @@ export interface PostFrontmatter {
   draft?: boolean;
   tags?: string[];
   slug?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface PostTocItem {
@@ -225,6 +227,14 @@ export function markdownPlugin(): Plugin {
           ? data.tags.filter((tag): tag is string => typeof tag === 'string')
           : undefined,
         slug,
+        image:
+          typeof data.image === 'string' && data.image.trim()
+            ? data.image.trim()
+            : undefined,
+        imageAlt:
+          typeof data.imageAlt === 'string' && data.imageAlt.trim()
+            ? data.imageAlt.trim()
+            : undefined,
       };
 
       const compiled: CompiledMarkdownPost = {

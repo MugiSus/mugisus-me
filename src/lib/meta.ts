@@ -11,6 +11,14 @@ export interface PageMeta {
   url: string;
   publishedTime?: string;
   noindex?: boolean;
+  image?: string;
+  imageAlt?: string;
+}
+
+function resolveMetaImage(image?: string): string | undefined {
+  if (!image) return undefined;
+  if (/^https?:\/\//.test(image)) return image;
+  return `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
 }
 
 export function getPageMeta(pathname: string): PageMeta {
@@ -34,6 +42,10 @@ export function getPageMeta(pathname: string): PageMeta {
           ? `${post.frontmatter.date}T00:00:00+09:00`
           : undefined,
         noindex: post.frontmatter.draft ? true : undefined,
+        image: resolveMetaImage(post.frontmatter.image),
+        imageAlt: post.frontmatter.image
+          ? (post.frontmatter.imageAlt ?? post.frontmatter.title)
+          : undefined,
       };
     }
   }

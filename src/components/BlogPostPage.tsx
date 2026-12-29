@@ -20,7 +20,7 @@ export default function BlogPostPage(props: BlogPostPageProps) {
 
       <div class='mx-auto max-w-[68ch]'>
         <article>
-          <header class='mb-12 flex flex-col gap-3'>
+          <header class='mb-10 flex flex-col gap-3'>
             <h1 class='font-mixed text-3xl leading-snug font-medium text-pretty sm:text-4xl'>
               {props.post.frontmatter.title}
             </h1>
@@ -55,6 +55,21 @@ export default function BlogPostPage(props: BlogPostPageProps) {
               </ul>
             </Show>
           </header>
+
+          <Show when={props.post.frontmatter.image}>
+            {(src) => (
+              <figure class='mb-10'>
+                <img
+                  src={src()}
+                  alt={
+                    props.post.frontmatter.imageAlt ??
+                    props.post.frontmatter.title
+                  }
+                  class='block w-full'
+                />
+              </figure>
+            )}
+          </Show>
 
           {/* HTML is compiled from local Markdown files at build time via vite-markdown.ts */}
           <div
