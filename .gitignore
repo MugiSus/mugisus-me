@@ -24,6 +24,9 @@ app.config.timestamp_*.js
 # Temp
 gitignore
 
+# Generated blog OGP images
+/public/og/blogs/
+
 # System Files
 .DS_Store
 Thumbs.db

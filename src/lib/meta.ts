@@ -13,6 +13,8 @@ export interface PageMeta {
   noindex?: boolean;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 function resolveMetaImage(image?: string): string | undefined {
@@ -33,6 +35,7 @@ export function getPageMeta(pathname: string): PageMeta {
     if (post) {
       const title = `${post.frontmatter.title} - ${DEFAULT_TITLE}`;
       const description = post.frontmatter.description ?? post.excerpt;
+      const rawImage = post.ogImage ?? post.frontmatter.image;
       return {
         title,
         description: description || DEFAULT_DESCRIPTION,
@@ -42,10 +45,12 @@ export function getPageMeta(pathname: string): PageMeta {
           ? `${post.frontmatter.date}T00:00:00+09:00`
           : undefined,
         noindex: post.frontmatter.draft ? true : undefined,
-        image: resolveMetaImage(post.frontmatter.image),
-        imageAlt: post.frontmatter.image
+        image: resolveMetaImage(rawImage),
+        imageAlt: rawImage
           ? (post.frontmatter.imageAlt ?? post.frontmatter.title)
           : undefined,
+        imageWidth: post.ogImage ? 1200 : undefined,
+        imageHeight: post.ogImage ? 630 : undefined,
       };
     }
   }

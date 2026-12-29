@@ -33,6 +33,7 @@
     "markdown-it-github-alerts": "^1.0.1",
     "oxfmt": "0.73.0",
     "oxlint": "1.88.0",
+    "sharp": "^0.35.6",
     "shiki": "^4.8.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"

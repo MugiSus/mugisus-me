@@ -7,5 +7,5 @@ export function randomSocialImage() {
       ? 'heart.png'
       : `${letters[Math.floor(Math.random() * letters.length)]}.jpg`;
 
-  return `/og/${image}?v=3`;
+  return `/og/${image}?v=4`;
 }

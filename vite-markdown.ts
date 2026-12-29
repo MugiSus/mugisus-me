@@ -5,6 +5,7 @@ import anchor from 'markdown-it-anchor';
 import GitHubAlerts from 'markdown-it-github-alerts';
 import type { Plugin } from 'vite';
 import { parse as parseYaml } from 'yaml';
+import { generateBlogOgImage } from './vite-blog-og';
 
 export interface PostFrontmatter {
   title: string;
@@ -31,6 +32,7 @@ export interface CompiledMarkdownPost {
   excerpt: string;
   toc: PostTocItem[];
   readingMinutes: number;
+  ogImage?: string;
 }
 
 function slugifyHeading(value: string): string {
@@ -167,6 +169,7 @@ async function createMarkdownRenderer() {
 
 export function markdownPlugin(): Plugin {
   let mdPromise: ReturnType<typeof createMarkdownRenderer> | undefined;
+  let rootDir = process.cwd();
 
   const getRenderer = () => {
     mdPromise ??= createMarkdownRenderer();
@@ -176,6 +179,9 @@ export function markdownPlugin(): Plugin {
   return {
     name: 'mugisus-markdown',
     enforce: 'pre',
+    configResolved(config) {
+      rootDir = config.root;
+    },
     async transform(code, id) {
       if (!id.endsWith('.md')) return null;
 
@@ -237,6 +243,14 @@ export function markdownPlugin(): Plugin {
             : undefined,
       };
 
+      const ogImage = frontmatter.image
+        ? await generateBlogOgImage({
+            slug,
+            image: frontmatter.image,
+            rootDir,
+          })
+        : undefined;
+
       const compiled: CompiledMarkdownPost = {
         slug,
         frontmatter,
@@ -244,6 +258,7 @@ export function markdownPlugin(): Plugin {
         excerpt: extractExcerpt(body),
         toc,
         readingMinutes: estimateReadingMinutes(body),
+        ogImage,
       };
 
       return {

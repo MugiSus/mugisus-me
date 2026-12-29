@@ -3,7 +3,7 @@ import { createHandler, StartServer } from '@solidjs/start/server';
 import { getPageMeta } from '~/lib/meta';
 import { randomSocialImage } from '~/lib/socialImage';
 
-const socialImageAlt = 'A girl in a baseball cap beside the name mugisus.';
+const socialImageAlt = 'A girl in a baseball cap beside mugisus.me.';
 
 export default createHandler((context) => {
   const pathname = new URL(context.request.url).pathname;
@@ -17,6 +17,8 @@ export default createHandler((context) => {
         const ogImageAlt = meta.image
           ? (meta.imageAlt ?? meta.title)
           : socialImageAlt;
+        const imageWidth = meta.image ? meta.imageWidth : 1200;
+        const imageHeight = meta.image ? meta.imageHeight : 630;
         return (
           <html lang='en'>
             <head>
@@ -41,10 +43,16 @@ export default createHandler((context) => {
               <meta property='og:type' content='article' />
               <meta property='og:url' content={meta.url} />
               <meta property='og:image' content={socialImage} />
-              {!meta.image ? (
+              {imageWidth && imageHeight ? (
                 <>
-                  <meta property='og:image:width' content='1200' />
-                  <meta property='og:image:height' content='630' />
+                  <meta
+                    property='og:image:width'
+                    content={String(imageWidth)}
+                  />
+                  <meta
+                    property='og:image:height'
+                    content={String(imageHeight)}
+                  />
                 </>
               ) : null}
               <meta property='og:image:alt' content={ogImageAlt} />
