@@ -10,6 +10,7 @@ import { generateBlogOgImage } from './vite-blog-og';
 export interface PostFrontmatter {
   title: string;
   date: string;
+  updated?: string;
   description?: string;
   lang?: 'ja' | 'en';
   draft?: boolean;
@@ -225,6 +226,7 @@ export function markdownPlugin(): Plugin {
             ? data.title.trim()
             : slug,
         date: normalizeDate(data.date, inferredDate),
+        updated: normalizeDate(data.updated ?? data.modified) || undefined,
         description:
           typeof data.description === 'string' ? data.description : undefined,
         lang: data.lang === 'en' ? 'en' : 'ja',

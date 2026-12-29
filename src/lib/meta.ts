@@ -10,6 +10,7 @@ export interface PageMeta {
   ogDescription: string;
   url: string;
   publishedTime?: string;
+  modifiedTime?: string;
   noindex?: boolean;
   image?: string;
   imageAlt?: string;
@@ -43,6 +44,11 @@ export function getPageMeta(pathname: string): PageMeta {
         url: `${SITE_URL}/blogs/${post.slug}`,
         publishedTime: post.frontmatter.date
           ? `${post.frontmatter.date}T00:00:00+09:00`
+          : undefined,
+        modifiedTime: post.frontmatter.updated
+          ? /^\d{4}-\d{2}-\d{2}$/.test(post.frontmatter.updated)
+            ? `${post.frontmatter.updated}T00:00:00+09:00`
+            : post.frontmatter.updated
           : undefined,
         noindex: post.frontmatter.draft ? true : undefined,
         image: resolveMetaImage(rawImage),

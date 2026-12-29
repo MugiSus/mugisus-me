@@ -38,7 +38,7 @@ export default function BlogsPage(props: BlogsPageProps) {
                   </time>
                 </Show>
                 <Show when={post.frontmatter.draft}>
-                  <span class='rounded border border-dashed border-emerald-900/40 px-1.5 py-0.5 text-xs font-normal tracking-wider uppercase'>
+                  <span class='rounded border border-dashed border-emerald-900/50 px-1.5 py-0.5 text-xs font-medium tracking-wider uppercase'>
                     draft
                   </span>
                 </Show>

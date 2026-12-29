@@ -62,7 +62,11 @@ export default createHandler((context) => {
               />
               <meta
                 property='article:modified_time'
-                content={meta.publishedTime ?? '2026-07-31T09:00:00Z'}
+                content={
+                  meta.modifiedTime ??
+                  meta.publishedTime ??
+                  '2026-07-31T09:00:00Z'
+                }
               />
               <meta name='twitter:card' content='summary_large_image' />
               <meta name='twitter:image' content={socialImage} />
