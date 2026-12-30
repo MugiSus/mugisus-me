@@ -2,11 +2,13 @@
 precision highp float;
 precision highp int;
 
-uniform vec3 uColors[5];
+uniform vec3 uColors[3];
 uniform vec4 uSpectrum[20];
 uniform vec2 uGlassRotation[20];
-uniform sampler2D uBackdrop;
-uniform bool uGlass;
+uniform highp sampler2D uBackdrop;
+uniform bool uRenderBackdrop;
+uniform bool uUseBackdrop;
+uniform float uBlurPx;
 uniform float uPixelRatio;
 uniform vec2 uResolution;
 
@@ -56,13 +58,17 @@ vec2 noiseLayers() {
   );
 }
 
-vec3 palette(float field) {
-  float edge = max(0.6 * fwidth(field), 1e-6);
+// Blur the coverage of white, yellow and cyan. A valid sample sums to one
+// before and after the two normalized Gaussian passes.
+vec3 coverage(float field, float edge) {
   vec4 blend = smoothstep(levels - edge, levels + edge, vec4(field));
-  vec3 color = mix(uColors[0], uColors[1], blend.x);
-  color = mix(color, uColors[2], blend.y);
-  color = mix(color, uColors[3], blend.z);
-  return mix(color, uColors[4], blend.w);
+  float yellow = blend.x - blend.y;
+  float cyan = blend.z - blend.w;
+  return vec3(1.0 - yellow - cyan, yellow, cyan);
+}
+
+vec3 palette(vec3 weights) {
+  return uColors[0] * weights.x + uColors[1] * weights.y + uColors[2] * weights.z;
 }
 
 // Stable, zero-centered refraction offsets. Noise never changes brightness.
@@ -84,8 +90,23 @@ vec2 glassSurface() {
   return mix(grainAt(uvec2(gl_FragCoord.xy)), mix(a, b, f.y), 0.5);
 }
 
-vec3 glassColor(vec2 uv, float rim) {
-  vec3 behind = textureLod(uBackdrop, uv, 0.0).rgb;
+vec3 backdrop(vec2 offsetPx, vec3 field) {
+  if (uUseBackdrop) {
+    vec2 uv = vUv + offsetPx * uPixelRatio / uResolution;
+    vec3 weights = textureLod(uBackdrop, uv, 0.0).rgb;
+    float total = dot(weights, vec3(1.0));
+    // Allow for RGBA8 quantization and bilinear rounding across the offscreen passes.
+    if (abs(total - 1.0) < 0.05) return palette(weights / total);
+  }
+
+  // Approximate the blur from the local field slope in CSS pixels when
+  // the intermediate image is unavailable. Match the Gaussian's center slope.
+  float shifted = field.x + dot(field.yz, offsetPx);
+  float edge = max(1.88 * uBlurPx * length(field.yz), 1e-6);
+  return palette(coverage(shifted, edge));
+}
+
+vec3 glassColor(vec3 behind, float rim) {
   vec3 highlight = behind + (1.0 - behind) * (0.26 * rim);
   // Keep the glass tint halfway between the initial gray (#e6e6ea) and white.
   const vec3 midpoint = mix(vec3(230.0, 230.0, 234.0) / 255.0, vec3(1.0), 0.5);
@@ -94,19 +115,18 @@ vec3 glassColor(vec2 uv, float rim) {
   return mix(highlight, neutral, smoothstep(0.85, 0.90, luma));
 }
 
-vec3 frostedGlass(vec2 normal, float distancePx) {
+vec3 frostedGlass(vec2 normal, float distancePx, vec3 field) {
   vec2 grain = glassSurface();
   float rim = 1.0 - smoothstep(0.0, 32.0, distancePx);
-  vec2 refraction = 6.0 * uPixelRatio / uResolution;
-  vec2 uv = vUv + rim * normal * refraction;
+  vec2 offsetPx = 6.0 * rim * normal;
 
   // Scatter the gradient symmetrically, tapering to zero at both ends.
   float scatter = clamp(1.25 * dot(grain, normal), -1.0, 1.0);
   float grainRim = rim - scatter * min(rim, 1.0 - rim);
-  vec3 color = glassColor(uv + grain * refraction, grainRim);
+  vec3 color = glassColor(backdrop(offsetPx + 6.0 * grain, field), grainRim);
 
   // Pale backdrops have little contrast even when the grain scatters the rim.
-  float contrast = length(color - glassColor(uv, rim));
+  float contrast = length(color - glassColor(backdrop(offsetPx, field), rim));
   float backdropGrain = smoothstep(0.004, 0.05, contrast);
   float rimGrain = smoothstep(0.02, 0.28, abs(grainRim - rim));
   float strength = max(backdropGrain, 0.55 * rimGrain);
@@ -123,17 +143,24 @@ vec3 frostedGlass(vec2 normal, float distancePx) {
 
 void main() {
   vec2 fields = noiseLayers();
-  vec3 color = palette(fields.x);
-  if (uGlass) {
-    float inside = glassHalfWidth - abs(fields.y);
-    float edge = max(0.6 * fwidth(fields.y), 1e-6);
-    float mask = smoothstep(-edge, edge, inside);
-    vec2 gradient = vec2(dFdx(inside), dFdy(inside));
-    if (mask > 0.0) {
-      float slope = max(length(gradient), 1e-6);
-      float distancePx = inside / (slope * uPixelRatio);
-      color = mix(color, frostedGlass(gradient / slope, distancePx), mask);
-    }
+  vec2 slopePx = vec2(dFdx(fields.x), dFdy(fields.x));
+  float aa = max(0.6 * (abs(slopePx.x) + abs(slopePx.y)), 1e-6);
+  vec3 weights = coverage(fields.x, aa);
+  if (uRenderBackdrop) {
+    fragColor = vec4(weights, 1.0);
+    return;
+  }
+
+  vec3 color = palette(weights);
+  float inside = glassHalfWidth - abs(fields.y);
+  float edge = max(0.6 * fwidth(fields.y), 1e-6);
+  float mask = smoothstep(-edge, edge, inside);
+  vec2 gradient = vec2(dFdx(inside), dFdy(inside));
+  if (mask > 0.0) {
+    float slope = max(length(gradient), 1e-6);
+    float distancePx = inside / (slope * uPixelRatio);
+    vec3 field = vec3(fields.x, slopePx * uPixelRatio);
+    color = mix(color, frostedGlass(gradient / slope, distancePx, field), mask);
   }
   fragColor = vec4(color, 1.0);
 }

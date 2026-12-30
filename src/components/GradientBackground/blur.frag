@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 
-uniform sampler2D uSource;
+uniform highp sampler2D uSource;
 uniform vec2 uStep;
 
 in vec2 vUv;

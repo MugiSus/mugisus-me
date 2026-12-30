@@ -3,7 +3,7 @@ import blurShader from './blur.frag?raw';
 import fragmentShader from './fragment.frag?raw';
 import vertexShader from './vertex.vert?raw';
 
-const COLORS = [0xffffff, 0xfed766, 0xffffff, 0x00c4d8, 0xffffff];
+const COLORS = [0xffffff, 0xfed766, 0x00c4d8];
 const BLUR_PX = 16;
 const NOISE_SCALE_PX = 2400;
 const SCROLL_90_PERCENT_MS = 200;
@@ -83,24 +83,25 @@ function createProgram(gl: WebGL2RenderingContext, fragmentSource: string) {
 
 function createTarget(gl: WebGL2RenderingContext) {
   const texture = gl.createTexture();
+  if (!texture) return;
   const framebuffer = gl.createFramebuffer();
+  if (!framebuffer) {
+    gl.deleteTexture(texture);
+    return;
+  }
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-  gl.framebufferTexture2D(
-    gl.FRAMEBUFFER,
-    gl.COLOR_ATTACHMENT0,
-    gl.TEXTURE_2D,
-    texture,
-    0,
-  );
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);
+  gl.bindTexture(gl.TEXTURE_2D, null);
   return {
     texture,
     framebuffer,
     resize(width: number, height: number) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(
         gl.TEXTURE_2D,
@@ -113,6 +114,19 @@ function createTarget(gl: WebGL2RenderingContext) {
         gl.UNSIGNED_BYTE,
         null,
       );
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        texture,
+        0,
+      );
+      const complete =
+        gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return complete;
     },
     dispose() {
       gl.deleteFramebuffer(framebuffer);
@@ -126,14 +140,24 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   if (!program) return;
   const blur = createProgram(gl, blurShader);
   const step = blur && gl.getUniformLocation(blur, 'uStep');
-  const backdrop = createTarget(gl);
-  const scratch = createTarget(gl);
+  const backdrop = step && createTarget(gl);
+  const scratch = backdrop && createTarget(gl);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.activeTexture(gl.TEXTURE0);
+  if (blur) {
+    gl.useProgram(blur);
+    gl.uniform1i(gl.getUniformLocation(blur, 'uSource'), 0);
+  }
   gl.useProgram(program);
+  gl.uniform1i(gl.getUniformLocation(program, 'uBackdrop'), 0);
 
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const noiseSize = gl.getUniformLocation(program, 'uNoiseSize');
   const noiseOrigin = gl.getUniformLocation(program, 'uNoiseOrigin');
-  const glass = gl.getUniformLocation(program, 'uGlass');
+  const renderBackdrop = gl.getUniformLocation(program, 'uRenderBackdrop');
+  const useBackdrop = gl.getUniformLocation(program, 'uUseBackdrop');
+  gl.uniform1f(gl.getUniformLocation(program, 'uBlurPx'), BLUR_PX);
   const pixelRatio = gl.getUniformLocation(program, 'uPixelRatio');
   const spectrum = createSpectrum();
   const glassRotation = gl.getUniformLocation(program, 'uGlassRotation[0]');
@@ -155,6 +179,7 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   let frameId: number;
   let blurWidth = 0;
   let blurHeight = 0;
+  let blurReady = false;
 
   const draw = () => {
     if (!blurWidth || !blurHeight) return;
@@ -179,32 +204,42 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     }
     gl.uniform2fv(glassRotation, rotations);
 
-    if (blur && step) {
+    if (blur && step && backdrop && scratch && blurReady) {
       // Only the backdrop seen through the glass needs a filtered copy.
       gl.viewport(0, 0, blurWidth, blurHeight);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop.framebuffer);
       gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.uniform1i(glass, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      // Keep uBackdrop complete and separate from the active render target.
+      gl.bindTexture(gl.TEXTURE_2D, scratch.texture);
+      gl.uniform1i(renderBackdrop, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       gl.useProgram(blur);
+      gl.bindTexture(gl.TEXTURE_2D, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, scratch.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bindTexture(gl.TEXTURE_2D, backdrop.texture);
       gl.uniform2f(step, 1 / blurWidth, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+      gl.bindTexture(gl.TEXTURE_2D, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bindTexture(gl.TEXTURE_2D, scratch.texture);
       gl.uniform2f(step, 0, 1 / blurHeight);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       gl.useProgram(program);
-      gl.bindTexture(gl.TEXTURE_2D, backdrop.texture);
-      gl.uniform1i(glass, 1);
+      gl.uniform1i(renderBackdrop, 0);
     }
 
     // Evaluate the sharp background and the glass outline at native resolution.
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(
+      gl.TEXTURE_2D,
+      blurReady && backdrop ? backdrop.texture : null,
+    );
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -214,13 +249,26 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     if (!width || !height) return;
 
     const dpr = window.devicePixelRatio;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const nextWidth = Math.round(width * dpr);
+    const nextHeight = Math.round(height * dpr);
+    if (canvas.width !== nextWidth) canvas.width = nextWidth;
+    if (canvas.height !== nextHeight) canvas.height = nextHeight;
     // The Gaussian kernel spans two texels per sigma, independent of DPR.
-    blurWidth = Math.ceil((2 * width) / BLUR_PX);
-    blurHeight = Math.ceil((2 * height) / BLUR_PX);
-    backdrop.resize(blurWidth, blurHeight);
-    scratch.resize(blurWidth, blurHeight);
+    const nextBlurWidth = Math.ceil((2 * width) / BLUR_PX);
+    const nextBlurHeight = Math.ceil((2 * height) / BLUR_PX);
+    if (
+      !blurReady ||
+      nextBlurWidth !== blurWidth ||
+      nextBlurHeight !== blurHeight
+    ) {
+      blurWidth = nextBlurWidth;
+      blurHeight = nextBlurHeight;
+      blurReady = !!(
+        backdrop?.resize(blurWidth, blurHeight) &&
+        scratch?.resize(blurWidth, blurHeight)
+      );
+      gl.uniform1i(useBackdrop, blurReady ? 1 : 0);
+    }
     gl.uniform1f(pixelRatio, dpr);
     gl.uniform2f(resolution, canvas.width, canvas.height);
     noisePerCssPx = dpr / NOISE_SCALE_PX;
@@ -253,8 +301,10 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     cancelAnimationFrame(frameId);
     observer.disconnect();
     gl.useProgram(null);
-    backdrop.dispose();
-    scratch.dispose();
+    gl.bindVertexArray(null);
+    gl.deleteVertexArray(vao);
+    backdrop?.dispose();
+    scratch?.dispose();
     if (blur) gl.deleteProgram(blur);
     gl.deleteProgram(program);
   };
