@@ -310,7 +310,11 @@ function animate(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   };
 }
 
-export default function GradientBackground() {
+interface GradientBackgroundProps {
+  muted?: boolean;
+}
+
+export default function GradientBackground(props: GradientBackgroundProps) {
   const [isReady, setIsReady] = createSignal(false);
   let canvas!: HTMLCanvasElement;
 
@@ -352,6 +356,14 @@ export default function GradientBackground() {
         classList={{
           'opacity-0': !isReady(),
           'opacity-100': isReady(),
+        }}
+      />
+      <div
+        aria-hidden='true'
+        class='pointer-events-none absolute inset-0 bg-white/80 transition-opacity duration-200 ease-out'
+        classList={{
+          'opacity-100': Boolean(props.muted),
+          'opacity-0': !props.muted,
         }}
       />
     </div>
